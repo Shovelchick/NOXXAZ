@@ -15,11 +15,11 @@ for code in range(32, 127):
     c = chr(code)
     advance = font.getlength(c)
     w = int(advance) + 12
-    if x + w + 2 > atlas.width:
+    if x + w + 24 > atlas.width:
         x, y = 2, y + line + 2
     draw.text((x + 6, y + 6), c, font=font, fill=(255, 255, 255, 255))
     glyphs[c] = [x, y, w, line, advance]
-    x += w + 2
+    x += w + 24  # room for the next glyph's overhang, such as the tail of "j"
 OUT.mkdir(parents=True, exist_ok=True)
 atlas.save(OUT / "orbitron.png")
 (OUT / "orbitron.json").write_text(json.dumps(glyphs))

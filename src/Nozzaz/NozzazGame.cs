@@ -449,10 +449,11 @@ public sealed class NozzazGame : Game
 
         var index = Math.Max(0, _introLine);
         var art = _assets.Find($"Intro/stage{_world.Stage.Number}_{index}.png");
-        var view = new Rectangle(0, 110, Width, 700);
+        // The panels are 7:4, so they fill the screen and the captions sit on translucent bands.
+        var view = new Rectangle(0, 0, Width, Height);
         if (art is not null)
         {
-            var zoom = 1 + Math.Min(0.12f, _screenTime * 0.015f);
+            var zoom = 1 + Math.Min(0.06f, _screenTime * 0.01f);
             var scale = Math.Max(view.Width / (float)art.Width, view.Height / (float)art.Height) * zoom;
             _batch.Draw(art, view.Center.ToVector2(), null, Color.White, 0, new(art.Width / 2f, art.Height / 2f), scale, SpriteEffects.None, 0);
         }
@@ -468,8 +469,8 @@ public sealed class NozzazGame : Game
             }
         }
 
-        _hud.Fill(_batch, 0, 0, Width, 110, Color.Black);
-        _hud.Fill(_batch, 0, view.Bottom, Width, Height - view.Bottom, Color.Black);
+        _hud.Fill(_batch, 0, 0, Width, 100, Color.Black * 0.55f);
+        _hud.Fill(_batch, 0, 820, Width, Height - 820, Color.Black * 0.65f);
         _font.Draw(_batch, $"STAGE {_world.Stage.Number}", new(64, 36), 34, theme.Trim);
         _font.Draw(_batch, _world.Stage.Title, new(1856, 36), 40, Color.White, 1);
 

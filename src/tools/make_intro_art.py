@@ -33,7 +33,7 @@ PANELS = {
     "stage2_3": "no humans, deep red canyon with a huge industrial foundry, molten metal, gun turrets, wide shot",
     "stage2_4": f"{VOSS}, determined, wearing flight helmet with raised visor, fighter cockpit, motion lines",
     "stage3_0": "no humans, ice moon covered with huge satellite dishes, aurora in black sky, wide shot",
-    "stage3_1": f"{PIP}, surrounded by glowing red radio waves, dark ice cave",
+    "stage3_1": f"{PIP}, inside a dark ice cave, concentric red sound wave rings around it",
     "stage3_2": f"{VOSS}, raised eyebrow, fighter cockpit, blue ice light",
     "stage3_3": f"{PIP}, proud, tilted, fighter cockpit dashboard, blue light",
     "stage3_4": f"{VOSS}, grinning, gripping flight stick, fighter cockpit, blue ice light",
@@ -46,7 +46,7 @@ PANELS = {
     "stage5_1": f"{PIP}, facing a giant glowing magenta eye in darkness",
     "stage5_2": f"{VOSS}, angry, fighter cockpit, magenta light, close-up",
     "stage5_3": f"{VOSS}, gentle smile, looking at small spherical white robot with cyan eye, cockpit, magenta light",
-    "stage5_4": "no humans, sleek white and orange starfighter diving into a colossal glowing magenta reactor, speed lines",
+    "stage5_4": "no humans, spacecraft, jet fighter with swept wings, white hull, orange tail fins, twin engines, flying toward a giant magenta energy core, speed lines, view from behind",
 }
 
 def main(model, names):
