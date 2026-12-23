@@ -1,7 +1,7 @@
 namespace Nozzaz;
 
 /// <param name="CaptureDirectory">When set, the game plays itself, saves screenshots here and exits.</param>
-public sealed record LaunchOptions(int Stage, string? CaptureDirectory, bool Fullscreen, bool Flat)
+public sealed record LaunchOptions(int Stage, string? CaptureDirectory, bool Fullscreen, bool Flat, int Ship)
 {
     public static LaunchOptions Parse(string[] args)
     {
@@ -12,6 +12,7 @@ public sealed record LaunchOptions(int Stage, string? CaptureDirectory, bool Ful
         }
 
         var stage = int.TryParse(Value("--stage"), out var s) ? Math.Clamp(s, 1, 5) : 1;
-        return new(stage, Value("--capture"), args.Contains("--fullscreen"), args.Contains("--flat"));
+        var ship = int.TryParse(Value("--ship"), out var n) ? Math.Clamp(n, 1, 3) - 1 : 0;
+        return new(stage, Value("--capture"), args.Contains("--fullscreen"), args.Contains("--flat"), ship);
     }
 }

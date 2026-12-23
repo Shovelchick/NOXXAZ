@@ -12,7 +12,7 @@ cd src
 dotnet run --project Nozzaz -c Release
 ```
 
-Options: `-- --stage 3` starts at stage 3, `-- --fullscreen`, `-- --flat` starts with flat graphics, and `-- --capture <dir>` plays itself, saves screenshots and exits.
+Options: `-- --stage 3` starts at stage 3, `-- --fullscreen`, `-- --flat` starts with flat graphics, `-- --ship 2` picks the ship for a capture run, and `-- --capture <dir>` plays itself, saves screenshots and exits.
 
 ## Controls
 
@@ -20,10 +20,24 @@ Options: `-- --stage 3` starts at stage 3, `-- --fullscreen`, `-- --flat` starts
 |---|---|---|
 | Strafe, climb, dive | Arrows or WASD | Left stick or D-pad |
 | Fire | Space or left Ctrl | A or right trigger |
+| Smart missile | M | B |
+| Bomb | B | Y |
+| Aim line on/off | O | Left shoulder |
 | Pause | Esc | Start |
-| Fullscreen / mute | F or F11 / M | |
+| Fullscreen / mute | F or F11 / N | |
 | Invert climb (title screen) | I | Y |
 | Textured or flat graphics | G | X |
+
+## Ships
+
+| Ship | Colours | Shields | Max fuel | Handling | Missile cooldown | Bomb cooldown |
+|---|---|---|---|---|---|---|
+| Kestrel | grey and orange | 5 | 100 | standard | 3 s | 20 s |
+| Swift | red and teal | 3 | 70 | agile | 3 s | 25 s |
+| Condor | green and yellow | 7 | 130 | heavy | 6 s | 18 s |
+
+The missile homes on the closest enemy on screen. The bomb destroys every enemy on screen
+and takes a large bite out of a boss. Neither weapon targets fuel tanks.
 
 Match altitude to hit targets. Destroy fuel tanks to refuel. Fly through the openings in walls; the altimeter marks the next one in green.
 

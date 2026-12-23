@@ -14,11 +14,19 @@ public class WorldTests
 
     private static StageData Empty(params Barrier[] barriers) => Load(1) with { Barriers = barriers, Spawns = [] };
 
-    [Theory]
-    [InlineData(1), InlineData(2), InlineData(3), InlineData(4), InlineData(5)]
-    public void AutopilotCanFinishEveryStage(int number)
+    public static TheoryData<int, int> StagesAndShips()
     {
-        var world = new World(Load(number), lives: 3, score: 0);
+        var data = new TheoryData<int, int>();
+        for (var stage = 1; stage <= 5; stage++)
+        for (var ship = 0; ship < ShipSpec.All.Count; ship++)
+            data.Add(stage, ship);
+        return data;
+    }
+
+    [Theory, MemberData(nameof(StagesAndShips))]
+    public void AutopilotCanFinishEveryStage(int number, int ship)
+    {
+        var world = new World(Load(number), lives: 3, score: 0, ship: ShipSpec.All[ship]);
         var deaths = 0;
         var cleared = false;
         for (var i = 0; i < 60 * 300 && !world.IsOver && !world.IsComplete; i++)
@@ -55,6 +63,73 @@ public class WorldTests
         var world = new World(Empty() with { Length = 100000 }, 3, 0);
         for (var i = 0; i < 60 * 68; i++) world.Step(Dt, default);
         Assert.Equal(2, world.Lives);
+    }
+
+    private static StageData WithEnemies(params Spawn[] spawns) => Load(1) with { Barriers = [], Spawns = spawns };
+
+    private static void Run(World world, float seconds, PlayerInput input = default)
+    {
+        for (var i = 0; i < seconds / Dt; i++) world.Step(Dt, input);
+    }
+
+    [Theory]
+    [InlineData(0, 5, 100), InlineData(1, 3, 70), InlineData(2, 7, 130)]
+    public void EachShipStartsWithItsOwnShieldsAndFuel(int ship, int shields, float fuel)
+    {
+        var world = new World(Empty(), 3, 0, ship: ShipSpec.All[ship]);
+        Assert.Equal(shields, world.Shields);
+        Assert.Equal(fuel, world.Fuel);
+    }
+
+    [Fact]
+    public void MissileDestroysTheClosestEnemyFirst()
+    {
+        var world = new World(WithEnemies(new(18, EnemyKind.Mine, 3, 5), new(14, EnemyKind.Mine, -3, 1)), 3, 0);
+        world.Step(Dt, default);
+        var near = world.Enemies.Single(e => e.Position.Z == 14);
+
+        world.Step(Dt, new(0, 0, false, Missile: true));
+        Run(world, 0.6f);
+
+        Assert.DoesNotContain(near, world.Enemies);
+        Assert.Contains(world.Enemies, e => e.Position.Z == 18);
+    }
+
+    [Fact]
+    public void MissileWaitsForItsCooldown()
+    {
+        var world = new World(WithEnemies(new(20, EnemyKind.Mine, 3, 5), new(24, EnemyKind.Mine, -3, 5)), 3, 0);
+        world.Step(Dt, default);
+        world.Step(Dt, new(0, 0, false, Missile: true));
+        Assert.Single(world.Missiles);
+        Run(world, 1f);
+        world.Step(Dt, new(0, 0, false, Missile: true));
+        Assert.Empty(world.Missiles);
+        Assert.InRange(world.MissileCooldown, 1.9f, 2.1f);
+    }
+
+    [Fact]
+    public void MissileStaysOnTheRailWithoutATarget()
+    {
+        var world = new World(Empty(), 3, 0);
+        world.Step(Dt, new(0, 0, false, Missile: true));
+        Assert.Empty(world.Missiles);
+        Assert.Equal(0, world.MissileCooldown);
+    }
+
+    [Fact]
+    public void BombDestroysWhatIsOnScreenAndSparesTheRest()
+    {
+        var world = new World(WithEnemies(
+            new(14, EnemyKind.Mine, -3, 4), new(18, EnemyKind.Turret, 3),
+            new(16, EnemyKind.FuelTank, 6), new(31, EnemyKind.Mine, 7, 5)), 3, 0);
+
+        world.Step(Dt, new(0, 0, false, Bomb: true));
+        Run(world, 0.8f);
+
+        Assert.Equal([EnemyKind.FuelTank, EnemyKind.Mine], world.Enemies.Select(e => e.Kind).OrderBy(k => k == EnemyKind.Mine));
+        Assert.Equal(300, world.Score);
+        Assert.InRange(world.BombCooldown, 19f, 19.3f);
     }
 
     [Fact]

@@ -45,6 +45,26 @@ public sealed class Shot
     public bool Dead;
 }
 
+public sealed class Missile
+{
+    public Vector3 Position;
+    public Vector3 Velocity;
+    public float Age;
+    public Enemy? Locked;
+    public bool LockedBoss;
+    public bool Dead;
+}
+
+public sealed class Bomb
+{
+    public Vector3 Position;
+    public Vector3 Velocity;
+    public float Age;
+}
+
+/// <summary>Something a missile can home on. <paramref name="Enemy"/> is null for the boss.</summary>
+public readonly record struct Target(Enemy? Enemy, Vector3 Position, Vector3 HalfSize);
+
 public sealed class Boss
 {
     public required BossData Data { get; init; }

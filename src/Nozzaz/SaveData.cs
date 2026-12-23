@@ -10,6 +10,8 @@ public sealed class SaveData
     public int HighScore { get; set; }
     public bool InvertClimb { get; set; }
     public bool FlatGraphics { get; set; }
+    public bool AimLine { get; set; }
+    public int Ship { get; set; }
 
     public static SaveData Load()
     {

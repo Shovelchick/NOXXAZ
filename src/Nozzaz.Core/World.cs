@@ -2,7 +2,9 @@ using System.Numerics;
 
 namespace Nozzaz.Core;
 
-public readonly record struct PlayerInput(float Strafe, float Climb, bool Fire);
+/// <param name="Missile">True only on the step the missile button goes down.</param>
+/// <param name="Bomb">True only on the step the bomb button goes down.</param>
+public readonly record struct PlayerInput(float Strafe, float Climb, bool Fire, bool Missile = false, bool Bomb = false);
 
 /// <summary>
 /// Deterministic simulation of one stage. World axes: +Z is the direction of travel,
@@ -18,6 +20,9 @@ public sealed class World
     public const float ShotSpeed = 34f;
     public const float FuelDrain = 1.5f;
     public const float FuelPerTank = 16f;
+    public const float MissileSpeed = 30f;
+    public const int MissileBossDamage = 5;
+    public const int BombBossDamage = 15;
     public static readonly Vector3 PlayerHalfSize = new(0.55f, 0.28f, 0.7f);
 
     private readonly Random _random;
@@ -29,8 +34,11 @@ public sealed class World
     private float _clearTimer = -1;
     private float _respawnedAt;
 
-    public World(StageData stage, int lives, int score, int seed = 1)
+    public World(StageData stage, int lives, int score, int seed = 1, ShipSpec? ship = null)
     {
+        Ship = ship ?? ShipSpec.Kestrel;
+        Shields = Ship.Shields;
+        Fuel = Ship.MaxFuel;
         Stage = stage;
         Lives = lives;
         Score = score;
@@ -38,14 +46,23 @@ public sealed class World
     }
 
     public StageData Stage { get; }
+    public ShipSpec Ship { get; }
+    public List<Missile> Missiles { get; } = [];
+    public Bomb? Bomb { get; private set; }
+
+    /// <summary>Seconds until the missile can be launched again.</summary>
+    public float MissileCooldown { get; private set; }
+
+    /// <summary>Seconds until the bomb can be dropped again.</summary>
+    public float BombCooldown { get; private set; }
     public List<Enemy> Enemies { get; } = [];
     public List<Shot> Shots { get; } = [];
     public Boss? Boss { get; private set; }
     public Vector3 Player = new(0, 3, 0);
     public float Bank { get; private set; }
     public float Pitch { get; private set; }
-    public float Fuel { get; private set; } = 100;
-    public int Shields { get; private set; } = 3;
+    public float Fuel { get; private set; }
+    public int Shields { get; private set; }
     public int Lives { get; private set; }
     public int Score { get; private set; }
     public float Time { get; private set; }
@@ -62,6 +79,8 @@ public sealed class World
         _events.Clear();
         Time += dt;
         Invulnerable = MathF.Max(0, Invulnerable - dt);
+        MissileCooldown = MathF.Max(0, MissileCooldown - dt);
+        BombCooldown = MathF.Max(0, BombCooldown - dt);
 
         if (RespawnTimer > 0)
         {
@@ -78,9 +97,12 @@ public sealed class World
         StepEnemies(dt);
         StepBoss(dt);
         StepShots(dt);
+        StepMissiles(dt);
+        StepBomb(dt);
 
         Enemies.RemoveAll(e => e.Dead || e.Position.Z < Player.Z - 20);
         Shots.RemoveAll(s => s.Dead);
+        Missiles.RemoveAll(m => m.Dead);
 
         if (_clearTimer > 0)
         {
@@ -97,13 +119,13 @@ public sealed class World
         var previousZ = Player.Z;
 
         // Screen-right is world -X.
-        Player.X = Math.Clamp(Player.X - strafe * StrafeSpeed * dt, -HalfWidth, HalfWidth);
-        Player.Y = Math.Clamp(Player.Y + climb * ClimbSpeed * dt, MinAltitude, MaxAltitude);
+        Player.X = Math.Clamp(Player.X - strafe * StrafeSpeed * Ship.Handling * dt, -HalfWidth, HalfWidth);
+        Player.Y = Math.Clamp(Player.Y + climb * ClimbSpeed * Ship.Handling * dt, MinAltitude, MaxAltitude);
         // The ship keeps flying during the boss fight; the boss keeps pace with it.
         Player.Z += Stage.ScrollSpeed * dt;
 
-        Bank += (strafe - Bank) * MathF.Min(1, dt * 9);
-        Pitch += (climb - Pitch) * MathF.Min(1, dt * 9);
+        Bank += (strafe - Bank) * MathF.Min(1, dt * Ship.Response);
+        Pitch += (climb - Pitch) * MathF.Min(1, dt * Ship.Response);
 
         Fuel -= FuelDrain * dt;
         _fuelWarning -= dt;
@@ -130,6 +152,25 @@ public sealed class World
                 Life = 0.9f,
             });
             _events.Add(new ShotFired(Player, false));
+        }
+
+        // Without a target the missile stays on the rail, so no cooldown is wasted.
+        if (input.Missile && MissileCooldown <= 0 && NearestTarget(Player) is not null)
+        {
+            MissileCooldown = Ship.MissileCooldown;
+            Missiles.Add(new Missile
+            {
+                Position = Player + new Vector3(0, -0.15f, Ship.Nose),
+                Velocity = new(0, 6, Stage.ScrollSpeed + 10),
+            });
+            _events.Add(new MissileLaunched(Player));
+        }
+
+        if (input.Bomb && BombCooldown <= 0 && Bomb is null)
+        {
+            BombCooldown = Ship.BombCooldown;
+            Bomb = new Bomb { Position = Player, Velocity = new(0, 0, Stage.ScrollSpeed + 6) };
+            _events.Add(new BombDropped(Player));
         }
 
         foreach (var barrier in Stage.Barriers)
@@ -361,16 +402,104 @@ public sealed class World
         _events.Add(new Explosion(enemy.Position, enemy.Kind == EnemyKind.FuelTank ? 1.8f : 1.2f));
         if (enemy.Kind == EnemyKind.FuelTank)
         {
-            Fuel = MathF.Min(100, Fuel + FuelPerTank);
+            Fuel = MathF.Min(Ship.MaxFuel, Fuel + FuelPerTank);
             _events.Add(new FuelCollected(Fuel));
         }
     }
 
-    private void HitBoss(Boss boss)
+    /// <summary>The closest enemy on screen that is not behind the ship, the boss included.</summary>
+    private Target? NearestTarget(Vector3 from)
+    {
+        Target? best = null;
+        var bestDistance = float.MaxValue;
+        foreach (var enemy in Enemies)
+        {
+            if (!IsHostile(enemy) || enemy.Position.Z < Player.Z - 1) continue;
+            Consider(new(enemy, enemy.Position, enemy.HalfSize));
+        }
+        if (Boss is { } boss) Consider(new(null, boss.Position, Boss.HalfSize));
+        return best;
+
+        void Consider(Target target)
+        {
+            var distance = Vector3.DistanceSquared(from, target.Position);
+            if (distance >= bestDistance || !View.Contains(target.Position, Player)) return;
+            best = target;
+            bestDistance = distance;
+        }
+    }
+
+    // Fuel tanks are pickups, not enemies: weapons that choose their own targets leave them alone.
+    private static bool IsHostile(Enemy enemy) => !enemy.Dead && enemy.Kind != EnemyKind.FuelTank;
+
+    private void StepMissiles(float dt)
+    {
+        foreach (var missile in Missiles)
+        {
+            missile.Age += dt;
+            var target = NearestTarget(missile.Position);
+
+            // Stay locked on the first choice for as long as it lives.
+            if (missile.Locked is { } locked && IsHostile(locked)) target = new(locked, locked.Position, locked.HalfSize);
+            else if (missile.LockedBoss && Boss is { } b) target = new(null, b.Position, Boss.HalfSize);
+            else if (target is { } fresh)
+            {
+                missile.Locked = fresh.Enemy;
+                missile.LockedBoss = fresh.Enemy is null;
+            }
+
+            if (target is { } aim)
+            {
+                var desired = Vector3.Normalize(aim.Position - missile.Position) * MissileSpeed;
+                missile.Velocity = Vector3.Lerp(missile.Velocity, desired, MathF.Min(1, dt * (3 + missile.Age * 30)));
+            }
+
+            var from = missile.Position;
+            missile.Position += missile.Velocity * dt;
+
+            if (target is { } hit)
+            {
+                var half = Vector3.Abs(missile.Position - from) / 2 + new Vector3(0.3f);
+                if (Overlaps((from + missile.Position) / 2, half, hit.Position, hit.HalfSize))
+                {
+                    missile.Dead = true;
+                    _events.Add(new Explosion(missile.Position, 0.8f));
+                    if (hit.Enemy is { } enemy) Destroy(enemy);
+                    else if (Boss is { } boss) HitBoss(boss, MissileBossDamage);
+                    continue;
+                }
+            }
+
+            if (missile.Age > 3 || missile.Position.Y < 0) missile.Dead = true;
+        }
+    }
+
+    private void StepBomb(float dt)
+    {
+        if (Bomb is not { } bomb) return;
+
+        bomb.Age += dt;
+        bomb.Velocity.Y -= 25 * dt;
+        bomb.Position += bomb.Velocity * dt;
+        if (bomb.Position.Y > 0.2f && bomb.Age < 0.7f) return;
+
+        Bomb = null;
+        _events.Add(new BombDetonated(bomb.Position));
+        foreach (var enemy in Enemies)
+        {
+            if (IsHostile(enemy) && View.Contains(enemy.Position, Player)) Destroy(enemy);
+        }
+        foreach (var shot in Shots) shot.Dead |= shot.Hostile;
+        if (Boss is { } boss && View.Contains(boss.Position, Player)) HitBoss(boss, BombBossDamage);
+    }
+
+    private void HitBoss(Boss boss, int damage = 1)
     {
         boss.HitFlash = 0.08f;
-        Score += 50;
-        if (--boss.Health > 0) return;
+        damage = Math.Min(damage, boss.Health);
+        Score += 50 * damage;
+        boss.Health -= damage;
+        if (boss.Health > 0) return;
 
         Score += 5000;
         _events.Add(new Explosion(boss.Position, 4));
@@ -404,8 +533,8 @@ public sealed class World
     private void Respawn()
     {
         _respawnedAt = Time;
-        Shields = 3;
-        Fuel = MathF.Max(Fuel, 70);
+        Shields = Ship.Shields;
+        Fuel = MathF.Max(Fuel, Ship.MaxFuel * 0.7f);
         Invulnerable = 2.5f;
         Player = new(0, 3, Player.Z);
         Shots.RemoveAll(s => s.Hostile);

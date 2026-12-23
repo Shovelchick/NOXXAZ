@@ -9,7 +9,7 @@ namespace Nozzaz.Rendering;
 /// <summary>Draws a <see cref="World"/> with an isometric orthographic camera.</summary>
 public sealed class Scene : IDisposable
 {
-    private static readonly Vector3 CameraOffset = Vector3.Normalize(new(-1, 0.85f, -1)) * 60;
+    private static readonly Vector3 CameraOffset = V(Core.View.CameraDirection) * 60;
 
     private static readonly DepthStencilState ShadowOnce = new()
     {
@@ -52,15 +52,18 @@ public sealed class Scene : IDisposable
 
     private static Vector3 V(N.Vector3 v) => new(v.X, v.Y, v.Z);
 
+    /// <summary>Draw dotted sight line from the nose to the edge of the screen.</summary>
+    public bool AimLine { get; set; }
+
     public void Draw(World world, float time)
     {
         _theme = Theme.For(world.Stage.Theme);
         _device.Clear(ClearOptions.Target | ClearOptions.DepthBuffer | ClearOptions.Stencil, _theme.Sky, 1, 0);
 
-        var focus = new Vector3(world.Player.X * 0.25f, 2, world.Player.Z + 8);
+        var focus = V(Core.View.Focus(world.Player));
         if (Shake > 0) focus += new Vector3(MathF.Sin(time * 71), MathF.Sin(time * 93), 0) * Shake * 0.5f;
         var view = Matrix.CreateLookAt(focus + CameraOffset, focus, Vector3.Up);
-        var projection = Matrix.CreateOrthographic(31, 31 * 9 / 16f, 1, 140);
+        var projection = Matrix.CreateOrthographic(Core.View.Width, Core.View.Height, 1, 140);
         var inverse = Matrix.Invert(view);
 
         foreach (var effect in new[] { _lit, _flat })
@@ -204,7 +207,7 @@ public sealed class Scene : IDisposable
     {
         if (world.Alive)
         {
-            yield return (_assets.Model("kestrel"),
+            yield return (_assets.Model(world.Ship.Model),
                 Matrix.CreateRotationZ(world.Bank * 0.55f) * Matrix.CreateRotationX(-world.Pitch * 0.22f)
                 * Matrix.CreateRotationY(-world.Bank * 0.12f) * Matrix.CreateTranslation(V(world.Player)));
         }
@@ -267,6 +270,23 @@ public sealed class Scene : IDisposable
             Billboard(at, 0.25f, Color.White, BlendState.Additive);
         }
 
+        foreach (var missile in world.Missiles)
+        {
+            var at = V(missile.Position);
+            var back = Vector3.Normalize(V(missile.Velocity)) * 0.28f;
+            for (var i = 0; i < 5; i++)
+                Billboard(at - back * i, 0.8f - i * 0.12f, new Color(255, 170, 70) * (1 - i * 0.18f), BlendState.Additive);
+            Billboard(at, 0.45f, Color.White, BlendState.Additive);
+        }
+
+        if (world.Bomb is { } bomb)
+        {
+            var at = V(bomb.Position);
+            Billboard(at, 1.3f, new Color(255, 90, 60) * (0.6f + 0.4f * MathF.Sin(time * 30)), BlendState.Additive);
+            Cube(at, new(0.45f, 0.45f, 0.7f), new Color(60, 64, 78), null);
+            Billboard(at, 0.35f, Color.White, BlendState.Additive);
+        }
+
         if (!world.Alive) return;
 
         // Altitude guide: a dotted plumb line from the ship to its shadow.
@@ -276,12 +296,55 @@ public sealed class Scene : IDisposable
         foreach (var d in new[] { 7f, 12f })
             Billboard(V(world.Player) + new Vector3(0, 0, d), 0.28f, new Color(120, 255, 190) * 0.6f, BlendState.Additive);
 
-        foreach (var x in new[] { -0.42f, 0.42f })
-            Billboard(V(world.Player) + new Vector3(x, -0.04f, -1.05f), 0.55f + 0.12f * MathF.Sin(time * 50 + x * 9), new Color(255, 150, 60), BlendState.Additive);
+        if (AimLine)
+        {
+            var dot = world.Player + new System.Numerics.Vector3(0, 0, world.Ship.Nose + 0.2f);
+            var color = Color.Lerp(_theme.Trim, Color.White, 0.55f);
+            for (; Core.View.Contains(dot, world.Player); dot.Z += 0.6f)
+            {
+                // Twice over, so that the dots stay readable on the pale stage floors.
+                Billboard(V(dot), 0.3f, color, BlendState.AlphaBlend);
+                Billboard(V(dot), 0.16f, Color.White, BlendState.AlphaBlend);
+            }
+        }
+
+        var (spread, tail, flame) = world.Ship.Model switch
+        {
+            "swift" => (0.2f, -1.1f, new Color(70, 240, 220)),
+            "condor" => (0.62f, -1.15f, new Color(230, 240, 80)),
+            _ => (0.42f, -1.05f, new Color(255, 150, 60)),
+        };
+        foreach (var x in new[] { -spread, spread })
+            Billboard(V(world.Player) + new Vector3(x, -0.04f, tail), 0.55f + 0.12f * MathF.Sin(time * 50 + x * 9), flame, BlendState.Additive);
+    }
+
+    /// <summary>The ships side by side for the selection screen, left to right.</summary>
+    public void DrawShowcase(IReadOnlyList<ShipSpec> ships, int selected, float time)
+    {
+        _device.Clear(ClearOptions.Target | ClearOptions.DepthBuffer | ClearOptions.Stencil, new Color(6, 10, 22), 1, 0);
+        var view = Matrix.CreateLookAt(new Vector3(0, 7, -8), Vector3.Zero, Vector3.Up);
+        var up = Matrix.Invert(view).Up;
+        _lit.View = view;
+        _lit.Projection = Matrix.CreateOrthographic(16, 9, 1, 40);
+        _lit.AmbientLightColor = new Vector3(0.55f);
+        _lit.DirectionalLight0.Enabled = true;
+        _lit.DirectionalLight0.Direction = Vector3.Normalize(new(0.35f, -0.85f, 0.4f));
+        _lit.DirectionalLight0.DiffuseColor = new Vector3(0.75f);
+        _lit.DirectionalLight1.Enabled = false;
+        for (var i = 0; i < ships.Count; i++)
+        {
+            var spin = i == selected ? time * 1.2f : MathF.PI * 0.8f;
+            var at = new Vector3((1 - i) * 5f, 0, 0) + up * 1.25f;
+            Draw(_assets.Model(ships[i].Model),
+                Matrix.CreateRotationY(spin) * Matrix.CreateScale(i == selected ? 1.9f : 1.4f) * Matrix.CreateTranslation(at),
+                Vector3.One * (i == selected ? 1f : 0.6f));
+        }
     }
 
     public void EmitTrails(World world)
     {
+        foreach (var missile in world.Missiles)
+            Particles.Add(V(missile.Position), Vector3.Zero, new(150, 150, 165), 0.35f, 0.4f, 1, smoke: true);
         foreach (var enemy in world.Enemies)
         {
             if (enemy is { Kind: EnemyKind.Rocket, Launched: true })

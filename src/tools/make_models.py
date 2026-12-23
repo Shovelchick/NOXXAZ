@@ -28,6 +28,10 @@ MATERIALS = {
     "tank":   ("painted_metal", (0.25, 0.65, 0.35), 0),
     "brass":  ("metal_worn", (0.78, 0.62, 0.30), 0),
     "rock":   ("rock", (0.75, 0.70, 0.66), 0),
+    "red":    ("painted_metal", (0.90, 0.07, 0.06), 0),
+    "teal":   ("painted_metal", (0.04, 0.62, 0.58), 0),
+    "green":  ("painted_metal", (0.12, 0.52, 0.12), 0),
+    "yellow": ("painted_metal", (1.00, 0.78, 0.03), 0),
     "glass":  (None, (0.10, 0.75, 0.95), 1),
     "glow":   (None, (1.00, 0.55, 0.10), 1),
     "eye":    (None, (1.00, 0.10, 0.35), 1),
@@ -163,6 +167,32 @@ def kestrel():
         cyl("glow", (s * .42, .94, -.04), .10, .05, "Y", bevel=0)
         cyl("dark", (s * 1.04, .35, -.08), .035, .8, "Y")
         fin("accent", [(.35, .1), (.8, .62), (1.0, .62), (.85, .1)], s * .24, cant=s * .35)
+
+def swift():  # red and teal interceptor: needle nose, forward-swept wings
+    loft("red", [(-1.45, .02, .02, 0), (-.8, .12, .10, .01), (-.1, .22, .17, .03),
+                 (.55, .24, .18, .02), (.9, .17, .13, .02)], flat=0.6)
+    loft("glass", [(-.6, .03, .02, .12), (-.3, .11, .09, .18), (.1, .11, .09, .19), (.35, .04, .03, .17)], bevel=0)
+    plate("teal", [(.2, .2), (1.15, -.35), (1.2, -.1), (.5, .65), (.2, .75)], 0, .06, mirror=True, dz=.05)
+    plate("red", [(.85, -.12), (1.14, -.3), (1.17, -.16), (.9, .1)], .03, .06, mirror=True, dz=.05)
+    plate("teal", [(.12, -.95), (.55, -.7), (.14, -.62)], .02, .04, mirror=True)
+    for s in (-1, 1):
+        cyl("dark", (s * .2, .78, 0), .12, .5, "Y")
+        cyl("glow", (s * .2, 1.05, 0), .08, .05, "Y", bevel=0)
+        fin("teal", [(.3, .1), (.85, .72), (1.02, .72), (.85, .1)], s * .2, cant=s * .5)
+
+def condor():  # green and yellow heavy: broad hull, twin tanks, square wings
+    loft("green", [(-1.15, .12, .09, 0), (-.75, .34, .22, .02), (-.1, .50, .32, .03),
+                   (.6, .52, .30, .02), (.95, .40, .24, .02)], flat=0.6)
+    loft("glass", [(-.8, .05, .03, .18), (-.52, .18, .12, .27), (-.15, .18, .13, .33), (.1, .08, .06, .31)], bevel=0)
+    plate("green", [(.45, -.35), (1.2, -.05), (1.2, .65), (.45, .7)], -.02, .11, mirror=True)
+    plate("yellow", [(.62, -.14), (1.18, .08), (1.18, .28), (.62, .08)], .02, .11, mirror=True)
+    box("yellow", (0, .35, .31), (.5, .55, .1))
+    for s in (-1, 1):
+        cyl("yellow", (s * .62, .45, -.08), .21, 1.15, "Y")
+        cyl("dark", (s * .62, 1.04, -.08), .17, .1, "Y")
+        cyl("glow", (s * .62, 1.1, -.08), .12, .04, "Y", bevel=0)
+        cyl("dark", (s * 1.2, .15, -.02), .07, 1.0, "Y")
+        fin("yellow", [(.45, .15), (.7, .62), (1.02, .62), (.95, .15)], s * .34)
 
 def turret():
     cyl("dark", (0, 0, -.45), .8, .3, sides=8)
@@ -362,7 +392,7 @@ def export(name, build):
         f.write(np.array(indices, "<i4").tobytes())
     print(f"{name}: {len(vertices)} vertices, {len(indices) // 3} triangles", file=sys.stderr)
 
-MODELS = dict(kestrel=kestrel, turret=turret, rocket=rocket, drone=drone, fighter=fighter,
+MODELS = dict(kestrel=kestrel, swift=swift, condor=condor, turret=turret, rocket=rocket, drone=drone, fighter=fighter,
               fueltank=fueltank, mine=mine, dish=dish, boss1=boss1, boss2=boss2, boss3=boss3,
               boss4=boss4, boss5=boss5, rock=rocks)
 

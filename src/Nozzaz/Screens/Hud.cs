@@ -27,15 +27,30 @@ public sealed class Hud(Assets assets, Font font)
         font.Draw(batch, "FUEL", new(48, 982), 28, cyan);
         var low = world.Fuel < 25;
         var fuel = low ? (time % 0.4f < 0.2f ? Color.Red : Color.Orange) : new Color(255, 190, 60);
-        Fill(batch, 180, 984, 508, 36, Color.Black * 0.6f);
-        for (var i = 0; i < 25; i++)
-            Fill(batch, 184 + i * 20, 988, 16, 28, world.Fuel > i * 4 ? fuel : Color.White * 0.08f);
+        // One pip per four units, so a bigger tank draws a longer gauge.
+        var pips = (int)MathF.Ceiling(world.Ship.MaxFuel / 4);
+        Fill(batch, 180, 984, pips * 16 + 4, 36, Color.Black * 0.6f);
+        for (var i = 0; i < pips; i++)
+            Fill(batch, 184 + i * 16, 988, 12, 28, world.Fuel > i * 4 ? fuel : Color.White * 0.08f);
 
-        font.Draw(batch, "SHIELD", new(760, 982), 28, cyan);
-        for (var i = 0; i < 3; i++)
-            Fill(batch, 940 + i * 56, 988, 44, 28, i < world.Shields ? cyan : Color.White * 0.12f);
+        font.Draw(batch, "SHIELD", new(750, 982), 28, cyan);
+        for (var i = 0; i < world.Ship.Shields; i++)
+            Fill(batch, 920 + i * 40, 988, 30, 28, i < world.Shields ? cyan : Color.White * 0.12f);
 
-        font.Draw(batch, $"SHIPS x{Math.Max(0, world.Lives)}", new(1180, 982), 28, cyan);
+        font.Draw(batch, $"SHIPS x{Math.Max(0, world.Lives)}", new(1224, 982), 28, cyan);
+
+        Weapon(1450, "M  MISSILE", world.MissileCooldown, world.Ship.MissileCooldown);
+        Weapon(1660, "B  BOMB", world.BombCooldown, world.Ship.BombCooldown);
+
+        void Weapon(float left, string label, float remaining, float cooldown)
+        {
+            var ready = remaining <= 0;
+            var green = new Color(60, 255, 130);
+            font.Draw(batch, label, new(left, 960), 22, ready ? green : Color.Gray);
+            Fill(batch, left, 996, 180, 20, Color.Black * 0.6f);
+            Fill(batch, left, 996, 180 * (1 - remaining / cooldown), 20, ready ? green : cyan * 0.45f);
+            font.Draw(batch, ready ? "READY" : $"{MathF.Ceiling(remaining):0}s", new(left + 90, 1026), 18, Color.White, 0.5f);
+        }
 
         // Altimeter, with the next opening marked in green.
         const float x = 1820, top = 300, height = 520;
