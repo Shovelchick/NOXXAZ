@@ -1,304 +1,137 @@
-<!--
-  README.md template for source code repositories.
--->
-
-<!-- [PROJECT WARNING] =========================================================
-* Project warning
----------------------------------------------------------------------------- -->
-
-> [!WARNING]
-> This is a warning everyone should see, or remove this section entirely.
-
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
-***
-
-<!-- ===================================================== [PROJECT WARNING] -->
-
-<!-- [PROJECT INTRO] ===========================================================
-* Project logo
-  There are references for both a "light" and "dark" images. The dark image
-  should have a background of HEX #0d1117, to match the dark mode of GitHub.
-  The light image is the fallback.
-* Project title
-  Optional, depending on whether the project title is already clear from logo.
-* Project catchphrase!
-  Optional, if having a catchphrase fits the project.
-* Project badges
----------------------------------------------------------------------------- -->
+<!-- [PROJECT INTRO] -->
 
 <div align="center">
 
-  <img src=".github/logo/RepositoryTemplate-672x440.png" alt="Repository Template">
+  <img src="src/tools/art/noxxaz_logo.png" alt="NOXXAZ logo over a space battle between fighters and alien ships">
 
-  <h1>Source Code Repository README.md Template</h1>
+  <h1>NOXXAZ</h1>
 
-  ![RELEASE](https://img.shields.io/badge/Release\/Version-YY.MM.0.0-teal)&nbsp;
-  ![STAGE](https://img.shields.io/badge/ALPHA/BETA-red)&nbsp; <!-- Alpha = Red, Beta = Yellow, Stable = Green -->
-  ![LICENSE](https://img.shields.io/badge/License-Apache-blue)&nbsp;
-  ![Build](https://img.shields.io/badge/Build-Passing-brightgreen)
-  ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20MacOS%20%7C%20Linux-lightgrey)&nbsp;
+  ![RELEASE](https://img.shields.io/badge/Release\/Version-0.0.7-teal)&nbsp;
+  ![LICENSE](https://img.shields.io/badge/License-Apache%202.0-blue)
 
-  <h3>Catchrphrase goes here!</h3>
+  <h3>An original isometric scrolling shooter.</h3>
 
 </div>
 
 ***
 
-<!-- ======================================================= [PROJECT INTRO] -->
-
-<!-- [PROJECT DETAIL] ==========================================================
-* Project screenshot
-  There are references for both a "light" and "dark" images. The dark image
-  should have a background of HEX #0d1117, to match the dark mode of GitHub.
-  The light image is the fallback.
----------------------------------------------------------------------------- -->
-
-<div align="center">
-
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/repository/readme/screenshot01-dark.jpg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/repository/readme/screenshot01-light.jpg">
-    <img alt="Fallback image description" src=".github/repository/readme/screenshot01-light.jpg">
-  </picture>
-  <h6>The Screenshot</h6>
-
-</div>
-
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
-***
-
-<!-- [HORIZONTAL MENU] =========================================================
-* Horizontal menu (top)
-  Contains components that aren't in/don't belong in the table of contents.
----------------------------------------------------------------------------- -->
+<!-- [HORIZONTAL MENU] -->
 
 <h6 align="center">
 
-  [WEBSITE](URL)&nbsp;&bull;&nbsp;[DEMO](URL)&nbsp;&bull;&nbsp;[MANUAL](docs/man/README.md)&nbsp;&bull;&nbsp;[CHANGELOG](docs/CHANGELOG.md)&nbsp;&bull;&nbsp;[ROADMAP](docs/ROADMAP.md)&nbsp;&bull;&nbsp;[KNOWN ISSUES](docs/KNOWN-ISSUES.md)
+  [MANUAL](docs/man/README.md)&nbsp;&bull;&nbsp;[CHANGELOG](docs/CHANGELOG.md)
 
 </h6>
 
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
 ***
 
-<!-- ===================================================== [HORIZONTAL MENU] -->
+<!-- [TABLE OF CONTENTS] -->
 
-<!-- [TABLE OF CONTENTS] =======================================================
-* The Table of Contents
-  The Table of Contents contains components that aren't in/don't belong in the
-  horizontal menu.
----------------------------------------------------------------------------- -->
+| CONTENTS                              |
+|---------------------------------------|
+| [About NOXXAZ](#about-noxxaz)         |
+| [How it works](#how-it-works)         |
+| [Getting started](#getting-started)   |
+| [Installing](#installing)             |
+| [Usage](#usage)                       |
+| [Documentation](#documentation)       |
+| [Acknowledgements](#acknowledgements) |
+| [Built with](#built-with)             |
+| [License](#license)                   |
 
-| CONTENTS                                    |
-|---------------------------------------------|
-| [About %ProjectName%](#about-%ProjectName%) |
-| [How it works](#how-it-works)               |
-| [Getting started](#getting-started)         |
-| [Installing](#installing)                   |
-| [Usage](#usage)                             |
-| [Acknowledgements](#acknowledgements)       |
-| [Related projects](#related-projects)       |
-| [License](#license)                         |
-
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
 ***
 
-<!-- =================================================== [TABLE OF CONTENTS] -->
+<!-- [ABOUT] -->
 
-<!-- [PROJECT MESSAGE] =========================================================
-* Project message
-  Use for time-sensitive notices, deprecation warnings, or anything critical
-  that every visitor should see. Remove this section if not needed.
-============================================================================ -->
+## About NOXXAZ
 
-> [!IMPORTANT]
-> Replace this with a message everyone should see, or remove this section entirely.
-
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
-***
-
-<!-- ===================================================== [PROJECT MESSAGE] -->
-
-<!-- [ABOUT] ===================================================================
-* About %ProjectName%
-  Describes the project in a few sentences
-* Features
-  List of project features
-* What's new
-  A summary of what's new in the latest release
----------------------------------------------------------------------------- -->
-
-## About %ProjectName%
-
-A brief description of the project, what it does, and who it's for. This should
-be a concise summary that gives readers a clear understanding of the project's
-purpose and value proposition.
+NOXXAZ is an isometric scrolling shooter built with MonoGame on .NET 11 and C# 15. Six mining colonies have gone silent, and something calling itself the Choir owns their machines. You fly five stages to shut it down.
 
 ### Features
 
-* Feature — What it does and why it matters.
-* Feature — What it does and why it matters.
-* Feature — What it does and why it matters.
+* Five stages, each with a voiced, illustrated introduction and a boss.
+* Three ships with their own shields, fuel, handling and weapon cooldowns.
+* Altitude matters: match your target's height, and fly through the openings in walls.
+* A homing smart missile, a screen-clearing bomb and an aim line that warns of collisions.
+* Radio chatter with speaker portraits, voice lines and captions.
+* Five display modes: Procedural, Fancy, CGA, EGA and VGA.
+* Keyboard or full controller support, with on-screen prompts that follow the one you are using.
+* An animated title screen, an original soundtrack and a saved high score.
 
-<!-- =============================================================== [ABOUT] -->
+### What's new in 0.0.7
 
-<!-- [HOW IT WORKS] ============================================================
-* How it works
-  A high-level overview of how the project works.
-============================================================================= -->
+The title screen is now the animated NOXXAZ logo painting, and the game has been renamed from NOZZAZ to NOXXAZ. Saved settings and scores carry over. See the [changelog](docs/CHANGELOG.md).
 
 ## How it works
 
-A blurb describing how the project works at a high level.
-
-<!-- ========================================================= [HOW IT WORKS] -->
-
-<!-- [GETTING STARTED] =========================================================
-* Before you begin
-  Any prerequisites, assumptions, or other information a user should know before
-  getting started.
-* Prerequisites/Requirements
-  List of software, hardware, or other requirements.
-
-  If this section is only comprised of prerequisites, it can be merged with the
-  About section.
-============================================================================ -->
+The ship flies forward on its own. You strafe, climb and dive, shoot what is in your way and destroy fuel tanks to keep flying. Each stage ends with a boss.
 
 ## Getting started
 
-A quick overview of how to get started with the project.
-
-### Before you begin
-
-Any assumptions, or other information a user should know before
+NOXXAZ is run from its source code.
 
 ### Requirements
 
 | Requirement | Minimum version | Notes |
 |-------------|-----------------|-------|
-| Requirement |                 |       |
-| Requirement |                 |       |
-| Requirement |                 |       |
-
-<!-- [INSTALLING] =========================================================
-* Installing
-  Step-by-step instructions for installing the project on supported platforms.
-
-  This section may contain the Prerequisites.
-
-  In general, this should be a quick overview of the installation process,
-  with a link to docs/man/README.md.
-============================================================================ -->
+| .NET SDK    | 11.0            | Builds and runs the game. NuGet packages are restored on the first build. |
+| Graphics    | OpenGL          | The game uses MonoGame's DesktopGL backend. |
+| Controller  | Optional        | Prompts use Xbox button names. |
 
 ## Installing
 
-Quick summary of installation instructions, or link to the Installing documentation.
+Clone the repository, then run the game from the `src` folder:
 
-<!-- ========================================================== [INSTALLING] -->
-
-<!-- [USAGE] ===================================================================
-* Usage
-  Step-by-step instructions for using the project on supported platforms.
-  Remove OS sections that are not supported.
-
-  In general, this should be a quick overview of the usage process,
-  with a link to docs/man/README.md.
-============================================================================ -->
-
-<!-- [SETUP] ===================================================================
-* Setup
-  Step-by-step instructions for setting up the project on supported platforms.
-  Remove OS sections that are not supported.
-
-  In general, this should be a quick overview of the setup process,
-  with a link to docs/man/README.md.
-============================================================================ -->
-
-<!-- =============================================================== [SETUP] -->
+```sh
+git clone https://github.com/Shovelchick/NOXXAZ.git
+cd NOXXAZ/src
+dotnet run --project Noxxaz -c Release
+```
 
 ## Usage
 
-Step-by-step instructions for using the project on supported platforms.
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Strafe, climb, dive | Arrows or WASD | Left stick or D-pad |
+| Fire | Space or left Ctrl | A or right trigger |
+| Smart missile | M | B |
+| Bomb | B | Y |
+| Pause | Esc | Start |
 
-<!-- =============================================================== [USAGE] -->
-
-<!-- [DOCUMENTATION] ===========================================================
-* Documentation
-  A quick overview of the documentation.
-============================================================================ -->
+The [manual](docs/man/README.md) has the full controls, ships, options and command line switches.
 
 ## Documentation
 
-Documentation is available.
-
-<!-- ======================================================= [DOCUMENTATION] -->
-
-<!-- [ACKNOWLEDGEMENTS] ========================================================
-* Acknowledgements
-  List of acknowledgements, or remove this section if there are none.
-============================================================================ -->
+* [Player's manual](docs/man/README.md)
+* [Source layout, tests and asset tools](src/README.md)
+* [Changelog](docs/CHANGELOG.md)
 
 ## Acknowledgements
 
-None.
+Sources and licenses for every asset are listed in [ASSETS.md](src/Noxxaz/Content/ASSETS.md). They include:
 
-<!-- ==================================================== [ACKNOWLEDGEMENTS] -->
-
-<!-- [RELATED PROJECTS] ========================================================
-* Related projects
-  List of related projects, or remove this section if there are none.
-============================================================================ -->
+* The Kokoro-82M voice model (Apache 2.0).
+* The Orbitron font (SIL OFL 1.1).
+* Photographic textures from [Poly Haven](https://polyhaven.com) (CC0).
+* Intro art drawn for this game with the Animagine XL 3.1 image model (CreativeML Open RAIL++-M).
 
 ## Built with
 
-* [Technology or framework](URL)  - Role it plays in the project.
-* [Technology or framework](URL)  - Role it plays in the project.
-* [Technology or framework](URL)  - Role it plays in the project.
-
-## Related projects
-
-None.
-
-<!-- ==================================================== [RELATED PROJECTS] -->
-
-<!-- [LICENSE] =================================================================
-* License
-  The license under which the project is distributed.
-============================================================================ -->
+* [MonoGame](https://monogame.net) - Game framework (DesktopGL).
+* [.NET 11 and C# 15](https://dotnet.microsoft.com) - Runtime and language.
+* [NVorbis](https://github.com/NVorbis/NVorbis) - Ogg Vorbis music decoding.
 
 ## License
 
-Copyright &copy; 2026 [%Owner%](https://github.com/%Owner%)  
+Copyright &copy; 2026 [Shovelchick](https://github.com/Shovelchick)  
 Distributed under the [Apache 2.0 License](LICENSE)  
-
-<!-- ============================================================= [LICENSE] -->
 
 ***
 
-<!-- [HORIZONTAL MENU] =========================================================
-* Horizontal menu (bottom)
-  Contains components that aren't in/don't belong in the table of contents.
----------------------------------------------------------------------------- -->
+<!-- [HORIZONTAL MENU] -->
 
 <h6 align="center">
 
-  [FAQ](docs/FAQ.md)&nbsp;&bull;&nbsp;[DEVELOPMENT](docs/DEVELOPMENT.md)&nbsp;&bull;&nbsp;[API](docs/api/README.md)&nbsp;&bull;&nbsp;[SUPPORT](docs/SUPPORT.md)&nbsp;&bull;&nbsp;[NOTICES](docs/NOTICES.md)
+  [SUPPORT](docs/SUPPORT.md)&nbsp;&bull;&nbsp;[SECURITY](docs/SECURITY.md)
 
 </h6>
-
-<!-- ===================================================== [HORIZONTAL MENU] -->
