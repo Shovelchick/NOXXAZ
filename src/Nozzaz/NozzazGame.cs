@@ -9,7 +9,7 @@ using N = System.Numerics;
 
 namespace Nozzaz;
 
-public enum Screen { Title, ShipSelect, Intro, Playing, Paused, GameOver, Victory }
+public enum Screen { Title, ShipSelect, Intro, Playing, Paused, Options, GameOver, Victory }
 
 public sealed class NozzazGame : Game
 {
@@ -30,7 +30,8 @@ public sealed class NozzazGame : Game
     private Font _font = null!;
     private Hud _hud = null!;
     private World _world = null!;
-    private Screen _screen;
+    private OptionsMenu _menu = null!;
+    private Screen _screen, _optionsReturn;
     private float _time, _screenTime, _banner;
     private int _introLine = -1;
     private int _ship;
@@ -50,7 +51,7 @@ public sealed class NozzazGame : Game
             PreferredDepthStencilFormat = DepthFormat.Depth24Stencil8,
             SynchronizeWithVerticalRetrace = true,
             GraphicsProfile = GraphicsProfile.HiDef,
-            IsFullScreen = options.Fullscreen,
+            IsFullScreen = options.Fullscreen || options.CaptureDirectory is null && _save.Fullscreen,
             HardwareModeSwitch = false,
         };
         IsFixedTimeStep = true;
@@ -71,9 +72,11 @@ public sealed class NozzazGame : Game
         _scene = new Scene(GraphicsDevice, _assets);
         _scene.Flat = _save.FlatGraphics || _options.Flat;
         _scene.AimLine = _save.AimLine;
+        ApplySettings();
         _ship = _options.CaptureDirectory is null ? Math.Clamp(_save.Ship, 0, ShipSpec.All.Count - 1) : _options.Ship;
         _font = new Font(_assets);
         _hud = new Hud(_assets, _font);
+        _menu = new OptionsMenu(_save, BuildOptions());
         _stages = [.. Enumerable.Range(1, 5).Select(i => StageData.Load(Path.Combine(_content, "Stages", $"stage{i}.json")))];
         ShowTitle();
     }
@@ -85,6 +88,100 @@ public sealed class NozzazGame : Game
         _assets.Dispose();
         _canvas.Dispose();
         _batch.Dispose();
+    }
+
+    private void ApplySettings()
+    {
+        _audio.MusicVolume = _save.MusicVolume / 10f;
+        _audio.EffectsVolume = _save.EffectsVolume / 10f;
+        _audio.VoiceVolume = _save.VoiceVolume / 10f;
+        _scene.ShakeEnabled = _save.ScreenShake;
+    }
+
+    private void ToggleFullscreen()
+    {
+        _graphics.ToggleFullScreen();
+        _save.Fullscreen = _graphics.IsFullScreen;
+        _save.Save();
+    }
+
+    private OptionsMenu.Item[] BuildOptions()
+    {
+        static string OnOff(bool on) => on ? "ON" : "OFF";
+
+        OptionsMenu.Item Volume(string label, Func<int> get, Action<int> set, Action preview) =>
+            new(label, () => new string('|', get()).PadRight(10, '.') + $"  {get()}", step =>
+            {
+                set(Math.Clamp(get() + step, 0, 10));
+                ApplySettings();
+                preview();
+            });
+
+        OptionsMenu.Item Switch(string label, Func<string> value, Action flip) => new(label, value, _ =>
+        {
+            flip();
+            ApplySettings();
+            _audio.Play("blip");
+        });
+
+        return
+        [
+            Volume("MUSIC VOLUME", () => _save.MusicVolume, v => _save.MusicVolume = v, () => { }),
+            Volume("EFFECTS VOLUME", () => _save.EffectsVolume, v => _save.EffectsVolume = v, () => _audio.Play("blip")),
+            Volume("VOICE VOLUME", () => _save.VoiceVolume, v => _save.VoiceVolume = v, _audio.SampleVoice),
+            Switch("FULLSCREEN", () => OnOff(_graphics.IsFullScreen), ToggleFullscreen),
+            Switch("GRAPHICS", () => _scene.Flat ? "FLAT" : "TEXTURED", () => _save.FlatGraphics = _scene.Flat = !_scene.Flat),
+            Switch("SCREEN SHAKE", () => OnOff(_save.ScreenShake), () => _save.ScreenShake = !_save.ScreenShake),
+            Switch("RADIO CAPTIONS IN FLIGHT", () => OnOff(_save.Captions), () => _save.Captions = !_save.Captions),
+            Switch("AIM LINE", () => OnOff(_scene.AimLine), () => _save.AimLine = _scene.AimLine = !_scene.AimLine),
+            Switch("INVERT CLIMB", () => OnOff(_save.InvertClimb), () => _save.InvertClimb = !_save.InvertClimb),
+        ];
+    }
+
+    private void OpenOptions()
+    {
+        _optionsReturn = _screen;
+        _menu.Open();
+        if (_optionsReturn == Screen.Paused) _audio.PauseMusic(false);
+        _audio.Play("blip");
+        Switch(Screen.Options);
+    }
+
+    private void CloseOptions()
+    {
+        _save.Save();
+        if (_optionsReturn == Screen.Paused) _audio.PauseMusic(true);
+        _audio.Play("blip");
+        // Coming back to the title keeps the demo flight that was running behind the menu.
+        Switch(_optionsReturn);
+    }
+
+    private void UpdateOptions()
+    {
+        if (_optionsReturn == Screen.Title)
+        {
+            Simulate(Autopilot.Drive(_world), silent: true);
+            if (_world.IsOver || _world.IsComplete)
+            {
+                _world = new World(_stages[0], 3, 0);
+                _scene.Particles.Clear();
+            }
+        }
+
+        var up = Pressed(Keys.Up, Buttons.DPadUp) || Pressed(Keys.W, Buttons.LeftThumbstickUp);
+        var down = Pressed(Keys.Down, Buttons.DPadDown) || Pressed(Keys.S, Buttons.LeftThumbstickDown);
+        var left = Pressed(Keys.Left, Buttons.DPadLeft) || Pressed(Keys.A, Buttons.LeftThumbstickLeft);
+        var right = Pressed(Keys.Right, Buttons.DPadRight) || Pressed(Keys.D, Buttons.LeftThumbstickRight);
+
+        if (Pressed(Keys.Escape, Buttons.Back) || Pressed(Keys.Tab, Buttons.B) || Pressed(Keys.Back, Buttons.Start)) { CloseOptions(); return; }
+        if (up) { _menu.Move(-1); _audio.Play("blip"); }
+        if (down) { _menu.Move(1); _audio.Play("blip"); }
+        if (_menu.OnBack)
+        {
+            if (Confirm) CloseOptions();
+        }
+        else if (left) _menu.Change(-1);
+        else if (right || Confirm) _menu.Change(1);
     }
 
     private void Switch(Screen screen)
@@ -136,7 +233,7 @@ public sealed class NozzazGame : Game
         _time += Step;
         _screenTime += Step;
 
-        if (Pressed(Keys.F11) || Pressed(Keys.F)) _graphics.ToggleFullScreen();
+        if (Pressed(Keys.F11) || Pressed(Keys.F)) ToggleFullscreen();
         if (Pressed(Keys.N)) _audio.Muted = !_audio.Muted;
         if (Pressed(Keys.O, Buttons.LeftShoulder))
         {
@@ -166,6 +263,7 @@ public sealed class NozzazGame : Game
                 if (_world.IsOver || _world.IsComplete || _screenTime > 45) ShowTitle();
                 if (Pressed(Keys.I, Buttons.Y)) { _save.InvertClimb = !_save.InvertClimb; _save.Save(); _audio.Play("blip"); }
                 if (Confirm) { _audio.Play("blip"); Switch(Screen.ShipSelect); }
+                else if (Pressed(Keys.Tab, Buttons.RightShoulder)) OpenOptions();
                 else if (Pressed(Keys.Escape, Buttons.Back)) Exit();
                 break;
 
@@ -197,7 +295,12 @@ public sealed class NozzazGame : Game
 
             case Screen.Paused:
                 if (Pressed(Keys.Escape, Buttons.Start) || Confirm) { _audio.Pause(false); Switch(Screen.Playing); }
+                else if (Pressed(Keys.Tab, Buttons.RightShoulder)) OpenOptions();
                 else if (Pressed(Keys.Q, Buttons.Back)) ShowTitle();
+                break;
+
+            case Screen.Options:
+                UpdateOptions();
                 break;
 
             default:
@@ -375,7 +478,15 @@ public sealed class NozzazGame : Game
     private void DrawOverlay()
     {
         var cyan = new Color(120, 230, 255);
-        var subtitle = _audio.Speaking;
+        var subtitle = _save.Captions || _screen is not (Screen.Playing or Screen.Paused) ? _audio.Speaking : null;
+        if (_screen == Screen.Options)
+        {
+            if (_optionsReturn == Screen.Paused) _hud.Draw(_batch, _world, _save.HighScore, _time);
+            _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * 0.7f);
+            _menu.Draw(_batch, _font, _hud);
+            return;
+        }
+
         switch (_screen)
         {
             case Screen.Title:
@@ -383,6 +494,7 @@ public sealed class NozzazGame : Game
                 _font.Draw(_batch, "NOZZAZ", new(960, 180), 210, cyan, 0.5f);
                 if (_time % 1f < 0.65f) _font.Draw(_batch, "PRESS ENTER", new(960, 700), 44, Color.White, 0.5f);
                 _font.Draw(_batch, $"HIGH SCORE {_save.HighScore:D7}", new(960, 800), 30, new Color(255, 190, 60), 0.5f);
+                _font.Draw(_batch, "TAB  OPTIONS", new(960, 865), 30, Color.White, 0.5f);
                 _font.Draw(_batch, "ARROWS / WASD fly   SPACE fire   M missile   B bomb   O aim line   ESC pause", new(960, 950), 24, cyan, 0.5f);
                 _font.Draw(_batch, $"I invert climb: {(_save.InvertClimb ? "ON" : "OFF")}    G graphics: {(_scene.Flat ? "FLAT" : "TEXTURED")}    F fullscreen    N mute", new(960, 995), 24, cyan, 0.5f);
                 _font.Draw(_batch, $"v{Version}", new(1890, 1035), 22, Color.Gray, 1);
@@ -404,7 +516,7 @@ public sealed class NozzazGame : Game
                 {
                     _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * 0.6f);
                     _font.Draw(_batch, "PAUSED", new(960, 420), 90, cyan, 0.5f);
-                    _font.Draw(_batch, "ESC resume    Q quit to title", new(960, 580), 30, Color.White, 0.5f);
+                    _font.Draw(_batch, "ESC resume    TAB options    Q quit to title", new(960, 580), 30, Color.White, 0.5f);
                 }
                 break;
         }
@@ -499,6 +611,8 @@ public sealed class NozzazGame : Game
             case 200: _capture = Shot("1-title"); break;
             case 240: Switch(Screen.ShipSelect); break;
             case 320: _capture = Shot("1b-ships"); break;
+            case 325: ShowTitle(); OpenOptions(); break;
+            case 350: _capture = Shot("1c-options"); break;
             case 360: _scene.AimLine = true; ShowIntro(_options.Stage, 3, 0); break;
             case 420: _capture = Shot("2-intro"); break;
             case 430: StartStage(); break;

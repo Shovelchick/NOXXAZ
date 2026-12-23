@@ -44,6 +44,7 @@ public sealed class Scene : IDisposable
 
     public Particles Particles { get; } = new();
     public float Shake { get; set; }
+    public bool ShakeEnabled { get; set; } = true;
 
     /// <summary>Plain colours instead of the photo textures.</summary>
     public bool Flat { get; set; }
@@ -61,7 +62,7 @@ public sealed class Scene : IDisposable
         _device.Clear(ClearOptions.Target | ClearOptions.DepthBuffer | ClearOptions.Stencil, _theme.Sky, 1, 0);
 
         var focus = V(Core.View.Focus(world.Player));
-        if (Shake > 0) focus += new Vector3(MathF.Sin(time * 71), MathF.Sin(time * 93), 0) * Shake * 0.5f;
+        if (ShakeEnabled && Shake > 0) focus += new Vector3(MathF.Sin(time * 71), MathF.Sin(time * 93), 0) * Shake * 0.5f;
         var view = Matrix.CreateLookAt(focus + CameraOffset, focus, Vector3.Up);
         var projection = Matrix.CreateOrthographic(Core.View.Width, Core.View.Height, 1, 140);
         var inverse = Matrix.Invert(view);

@@ -12,6 +12,12 @@ public sealed class SaveData
     public bool FlatGraphics { get; set; }
     public bool AimLine { get; set; }
     public int Ship { get; set; }
+    public int MusicVolume { get; set; } = 10;
+    public int EffectsVolume { get; set; } = 10;
+    public int VoiceVolume { get; set; } = 10;
+    public bool Fullscreen { get; set; }
+    public bool ScreenShake { get; set; } = true;
+    public bool Captions { get; set; } = true;
 
     public static SaveData Load()
     {

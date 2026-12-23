@@ -24,6 +24,7 @@ Options: `-- --stage 3` starts at stage 3, `-- --fullscreen`, `-- --flat` starts
 | Bomb | B | Y |
 | Aim line on/off | O | Left shoulder |
 | Pause | Esc | Start |
+| Options (title screen or pause) | Tab | Right shoulder |
 | Fullscreen / mute | F or F11 / N | |
 | Invert climb (title screen) | I | Y |
 | Textured or flat graphics | G | X |
@@ -40,6 +41,9 @@ The missile homes on the closest enemy on screen. The bomb destroys every enemy 
 and takes a large bite out of a boss. Neither weapon targets fuel tanks.
 
 With the aim line on, its dots turn red while your present course would hit a wall or an enemy.
+
+The options screen sets music, effects and voice volume, fullscreen, graphics, screen shake,
+radio captions, the aim line and inverted climb. Settings are saved between runs; mute is not.
 
 Match altitude to hit targets. Destroy fuel tanks to refuel. Fly through the openings in walls; the altimeter marks the next one in green.
 

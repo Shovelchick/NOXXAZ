@@ -10,14 +10,18 @@
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-23
+
 ### Added
 
+- An options screen, opened with Tab or the right shoulder button from the title or pause screen: music, effects and voice volume, fullscreen, graphics, screen shake, in-flight radio captions, aim line and inverted climb.
 - More radio voice lines.
 - Speaker portraits and captions in the upper right.
 
 ### Changed
 
 - Aim line dots match the altitude dots and turn red on a collision course.
+- The fullscreen setting is now remembered between runs.
 
 ## [0.0.3] - 2026-12-23
 

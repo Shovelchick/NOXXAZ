@@ -16,6 +16,7 @@ public sealed class AudioBank : IDisposable
     private readonly Dictionary<string, int> _lastPick = [];
     private SoundEffectInstance? _music;
     private SoundEffectInstance? _voice;
+    private SoundEffectInstance? _sample;
     private string? _track;
     private bool _muted;
 
@@ -35,6 +36,11 @@ public sealed class AudioBank : IDisposable
     /// <summary>Subtitle of the line being spoken, if any.</summary>
     public (string Speaker, string Text)? Speaking { get; private set; }
 
+    /// <summary>Volumes from 0 to 1, each scaling the game's own mix.</summary>
+    public float MusicVolume { get; set; } = 1;
+    public float EffectsVolume { get; set; } = 1;
+    public float VoiceVolume { get; set; } = 1;
+
     public bool Muted
     {
         get => _muted;
@@ -42,7 +48,18 @@ public sealed class AudioBank : IDisposable
     }
 
     public void Play(string name, float volume = 1, float pan = 0, float pitch = 0) =>
-        _sounds[name].Play(volume, pitch, Math.Clamp(pan, -1, 1));
+        _sounds[name].Play(volume * EffectsVolume, pitch, Math.Clamp(pan, -1, 1));
+
+    /// <summary>Plays a radio line at the voice volume, cutting off the last sample, so the level can be judged.</summary>
+    public void SampleVoice()
+    {
+        _sample?.Dispose();
+        _sample = _sounds["voice/start"].CreateInstance();
+        _sample.Volume = VoiceVolume;
+        _sample.Play();
+    }
+
+    private void Squelch() => _sounds["squelch"].Play(0.5f * VoiceVolume, 0, 0);
 
     public void Music(string name)
     {
@@ -51,7 +68,7 @@ public sealed class AudioBank : IDisposable
         _music?.Dispose();
         _music = _sounds["music/" + name].CreateInstance();
         _music.IsLooped = true;
-        _music.Volume = 0.6f;
+        _music.Volume = 0.6f * MusicVolume;
         _music.Play();
     }
 
@@ -84,6 +101,8 @@ public sealed class AudioBank : IDisposable
         _radio.Clear();
         _voice?.Dispose();
         _voice = null;
+        _sample?.Dispose();
+        _sample = null;
         Speaking = null;
     }
 
@@ -91,6 +110,13 @@ public sealed class AudioBank : IDisposable
     {
         if (paused) { _music?.Pause(); _voice?.Pause(); }
         else { _music?.Resume(); _voice?.Resume(); }
+    }
+
+    /// <summary>Lets the music be heard while its volume is set from the pause menu.</summary>
+    public void PauseMusic(bool paused)
+    {
+        if (paused) _music?.Pause();
+        else _music?.Resume();
     }
 
     public void Update(float dt)
@@ -102,20 +128,23 @@ public sealed class AudioBank : IDisposable
             _voice.Dispose();
             _voice = null;
             Speaking = null;
-            Play("squelch", 0.5f);
+            Squelch();
         }
 
         if (_voice is null && _radio.TryDequeue(out var line))
         {
-            Play("squelch", 0.5f);
+            Squelch();
             _voice = _sounds["voice/" + line.Name].CreateInstance();
+            _voice.Volume = VoiceVolume;
             _voice.Play();
             Speaking = (line.Speaker, line.Text);
         }
 
+        if (_voice is not null) _voice.Volume = VoiceVolume;
+
         if (_music is not null)
         {
-            var target = _voice is null ? 0.6f : 0.28f;
+            var target = (_voice is null || VoiceVolume == 0 ? 0.6f : 0.28f) * MusicVolume;
             _music.Volume += (target - _music.Volume) * Math.Min(1, dt * 8);
         }
     }
@@ -124,6 +153,7 @@ public sealed class AudioBank : IDisposable
     {
         _music?.Dispose();
         _voice?.Dispose();
+        _sample?.Dispose();
         foreach (var sound in _sounds.Values) sound.Dispose();
     }
 
