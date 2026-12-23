@@ -49,8 +49,7 @@ radio captions, the aim line and inverted climb. Settings are saved between runs
 
 On-screen prompts follow whichever of keyboard and controller was used last, with Xbox button names.
 
-Display cycles through Procedural (flat colours), Fancy (photo textures), and CGA, EGA or VGA, which show
-the Fancy picture at full resolution in those adapters' 4, 16 or 256 colours, with ordered dithering.
+Display cycles through Procedural (flat colours), Fancy (photo textures), CGA, EGA and VGA, all at full resolution. CGA, EGA and VGA are each drawn for their own 4, 16 or 256 colours, with hard edges and no dithering.
 
 Match altitude to hit targets. Destroy fuel tanks to refuel. Fly through the openings in walls; the altimeter marks the next one in green.
 

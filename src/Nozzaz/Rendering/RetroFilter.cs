@@ -6,11 +6,8 @@ namespace Nozzaz.Rendering;
 /// <summary>How the finished picture is shown. Saved by number, so add new modes at the end.</summary>
 public enum DisplayMode { Procedural, Fancy, Cga, Ega, Vga }
 
-/// <summary>Redraws the finished frame in the colours of CGA, EGA or VGA, at full resolution.</summary>
-/// <remarks>
-/// A 32×32×32 table holds the nearest palette colour for every input colour. Its alpha holds how strongly
-/// to apply the 4×4 ordered dither that stands in for the missing shades.
-/// </remarks>
+/// <summary>Holds the finished frame to a style's colours, at full resolution and without dithering.</summary>
+/// <remarks>A 32×32×32 table holds the nearest palette colour for every input colour.</remarks>
 public sealed class RetroFilter : IDisposable
 {
     private const int Levels = 32;
@@ -25,13 +22,9 @@ public sealed class RetroFilter : IDisposable
         varying vec4 vFrontColor;
         varying vec4 vTexCoord0;
 
-        float bayer2(vec2 p) { p = floor(p); return fract(p.x / 2.0 + p.y * p.y * 0.75); }
-
         void main()
         {
-            float spread = texture2D(ps_s1, vec2(0.5 / 1024.0, 0.5 / 32.0)).a;
-            float threshold = bayer2(0.5 * gl_FragCoord.xy) * 0.25 + bayer2(gl_FragCoord.xy) - 0.46875;
-            vec3 colour = clamp(texture2D(ps_s0, vTexCoord0.xy).rgb + threshold * spread, 0.0, 1.0);
+            vec3 colour = texture2D(ps_s0, vTexCoord0.xy).rgb;
             vec3 cell = floor(colour * 31.0 + 0.5);
             vec2 at = vec2((cell.b * 32.0 + cell.r + 0.5) / 1024.0, (cell.g + 0.5) / 32.0);
             gl_FragColor = vec4(texture2D(ps_s1, at).rgb, 1.0);
@@ -46,9 +39,9 @@ public sealed class RetroFilter : IDisposable
     {
         _device = device;
         _effect = new Effect(device, Compile());
-        _tables[DisplayMode.Cga] = Table(Cga(), 0.5f, 0.88f);
-        _tables[DisplayMode.Ega] = Table(Ega(), 0.25f, 1);
-        _tables[DisplayMode.Vga] = Table(Vga(), 0.06f, 1);
+        _tables[DisplayMode.Cga] = Table(RetroStyle.Cga.Palette);
+        _tables[DisplayMode.Ega] = Table(RetroStyle.Ega.Palette);
+        _tables[DisplayMode.Vga] = Table(RetroStyle.Vga.Palette);
     }
 
     /// <summary>The effect to draw the frame with, or null when the mode keeps its own colours.</summary>
@@ -60,68 +53,22 @@ public sealed class RetroFilter : IDisposable
         return _effect;
     }
 
-    /// <summary>CGA's 320×200 palette 1 in high intensity: black, cyan, magenta and white.</summary>
-    private static Color[] Cga() => [Color.Black, new(0x55, 0xFF, 0xFF), new(0xFF, 0x55, 0xFF), Color.White];
-
-    /// <summary>The 16 default EGA colours.</summary>
-    private static Color[] Ega() =>
-    [
-        new(0x00, 0x00, 0x00), new(0x00, 0x00, 0xAA), new(0x00, 0xAA, 0x00), new(0x00, 0xAA, 0xAA),
-        new(0xAA, 0x00, 0x00), new(0xAA, 0x00, 0xAA), new(0xAA, 0x55, 0x00), new(0xAA, 0xAA, 0xAA),
-        new(0x55, 0x55, 0x55), new(0x55, 0x55, 0xFF), new(0x55, 0xFF, 0x55), new(0x55, 0xFF, 0xFF),
-        new(0xFF, 0x55, 0x55), new(0xFF, 0x55, 0xFF), new(0xFF, 0xFF, 0x55), new(0xFF, 0xFF, 0xFF),
-    ];
-
-    /// <summary>VGA's default 256-colour palette, as set by mode 13h.</summary>
-    /// <remarks>
-    /// The 16 EGA colours, 16 greys, then a 24-step hue wheel at three brightnesses and three saturations.
-    /// The last eight entries are black, so they are left out.
-    /// </remarks>
-    private static Color[] Vga()
-    {
-        // The hardware takes six bits a channel.
-        static int Eight(int six) => six * 255 / 63;
-
-        var colours = new List<Color>(Ega());
-        foreach (var grey in (int[])[0, 5, 8, 11, 14, 17, 20, 24, 28, 32, 36, 40, 45, 50, 56, 63])
-            colours.Add(new Color(Eight(grey), Eight(grey), Eight(grey)));
-
-        // Each row is the five channel levels, weakest to strongest, of one hue wheel.
-        int[][] wheels =
-        [
-            [0, 16, 31, 47, 63], [31, 39, 47, 55, 63], [45, 49, 54, 58, 63],
-            [0, 7, 14, 21, 28], [14, 17, 21, 24, 28], [20, 22, 24, 26, 28],
-            [0, 4, 8, 12, 16], [8, 10, 12, 14, 16], [11, 12, 13, 15, 16],
-        ];
-        foreach (var level in wheels)
-        for (var hue = 0; hue < 24; hue++)
-        {
-            // A channel climbs for four steps, holds for eight, falls for four and rests for eight.
-            int At(int shift) => Eight(level[Math.Clamp(8 - Math.Abs((hue + shift) % 24 - 8), 0, 4)]);
-            colours.Add(new Color(At(8), At(16), At(0)));
-        }
-        return [.. colours];
-    }
-
-    /// <param name="lift">Below 1, brightens dark colours before matching, so that they are not all lost to black.</param>
-    private Texture2D Table(Color[] palette, float spread, float lift)
+    private Texture2D Table(Color[] palette)
     {
         var data = new Color[Levels * Levels * Levels];
         for (var g = 0; g < Levels; g++)
         for (var b = 0; b < Levels; b++)
         for (var r = 0; r < Levels; r++)
         {
-            int red = Lifted(r), green = Lifted(g), blue = Lifted(b);
+            int red = r * 255 / (Levels - 1), green = g * 255 / (Levels - 1), blue = b * 255 / (Levels - 1);
             // Weighted by how sensitive the eye is to each channel.
-            var nearest = palette.MinBy(c => 3 * Square(c.R - red) + 4 * Square(c.G - green) + 2 * Square(c.B - blue));
-            nearest.A = (byte)(spread * 255);
-            data[g * Levels * Levels + b * Levels + r] = nearest;
+            data[g * Levels * Levels + b * Levels + r] =
+                palette.MinBy(c => 3 * Square(c.R - red) + 4 * Square(c.G - green) + 2 * Square(c.B - blue));
         }
         var table = new Texture2D(_device, Levels * Levels, Levels);
         table.SetData(data);
         return table;
 
-        int Lifted(int level) => (int)(MathF.Pow(level / (Levels - 1f), lift) * 255);
         static int Square(int x) => x * x;
     }
 

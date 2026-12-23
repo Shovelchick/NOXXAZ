@@ -25,6 +25,8 @@ public sealed class NozzazGame : Game
     private StageData[] _stages = [];
     private SpriteBatch _batch = null!;
     private RenderTarget2D _canvas = null!;
+    /// <summary>Without multisampling, so that the retro styles keep hard edges.</summary>
+    private RenderTarget2D _hardCanvas = null!;
     private Assets _assets = null!;
     private AudioBank _audio = null!;
     private Scene _scene = null!;
@@ -72,9 +74,13 @@ public sealed class NozzazGame : Game
         _batch = new SpriteBatch(GraphicsDevice);
         _canvas = new RenderTarget2D(GraphicsDevice, Width, Height, false, SurfaceFormat.Color,
             DepthFormat.Depth24Stencil8, 4, RenderTargetUsage.DiscardContents);
+        _hardCanvas = new RenderTarget2D(GraphicsDevice, Width, Height, false, SurfaceFormat.Color,
+            DepthFormat.Depth24Stencil8, 0, RenderTargetUsage.DiscardContents);
         _assets = new Assets(GraphicsDevice, _content);
         _audio = new AudioBank(_content);
         _scene = new Scene(GraphicsDevice, _assets);
+        _font = new Font(_assets);
+        _hud = new Hud(_assets, _font);
         _retro = new RetroFilter(GraphicsDevice);
         ShowAs(_options.Flat ? DisplayMode.Procedural
             : _save.Display is { } saved && Enum.IsDefined(saved) ? saved
@@ -82,8 +88,6 @@ public sealed class NozzazGame : Game
         _scene.AimLine = _save.AimLine;
         ApplySettings();
         _ship = _options.CaptureDirectory is null ? Math.Clamp(_save.Ship, 0, ShipSpec.All.Count - 1) : _options.Ship;
-        _font = new Font(_assets);
-        _hud = new Hud(_assets, _font);
         _menu = new OptionsMenu(_save, BuildOptions());
         _stages = [.. Enumerable.Range(1, 5).Select(i => StageData.Load(Path.Combine(_content, "Stages", $"stage{i}.json")))];
         _usingPad = GamePad.GetState(PlayerIndex.One).IsConnected;
@@ -97,6 +101,7 @@ public sealed class NozzazGame : Game
         _audio.Dispose();
         _assets.Dispose();
         _canvas.Dispose();
+        _hardCanvas.Dispose();
         _batch.Dispose();
     }
 
@@ -108,10 +113,19 @@ public sealed class NozzazGame : Game
         _scene.ShakeEnabled = _save.ScreenShake;
     }
 
-    /// <summary>Procedural draws flat colours; the other modes start from the textured picture.</summary>
+    private static RetroStyle? StyleOf(DisplayMode mode) => mode switch
+    {
+        DisplayMode.Cga => RetroStyle.Cga,
+        DisplayMode.Ega => RetroStyle.Ega,
+        DisplayMode.Vga => RetroStyle.Vga,
+        _ => null,
+    };
+
+    /// <summary>Procedural draws flat colours and Fancy photo textures; the others have styles of their own.</summary>
     private void ShowAs(DisplayMode mode)
     {
         _display = mode;
+        _scene.Style = _hud.Style = _font.Style = StyleOf(mode);
         _scene.Flat = mode == DisplayMode.Procedural;
     }
 
@@ -508,7 +522,7 @@ public sealed class NozzazGame : Game
 
     protected override void Draw(GameTime gameTime)
     {
-        GraphicsDevice.SetRenderTarget(_canvas);
+        GraphicsDevice.SetRenderTarget(Canvas);
         if (_screen == Screen.Intro) DrawIntro();
         else if (_screen == Screen.ShipSelect) DrawShipSelect();
         else
@@ -539,11 +553,17 @@ public sealed class NozzazGame : Game
         base.Draw(gameTime);
     }
 
+    /// <summary>Whether the style's panels have to be opaque.</summary>
+    private bool Solid => _hud.Style is { Translucent: false };
+
+    private RenderTarget2D Canvas => _hud.Style is null ? _canvas : _hardCanvas;
+
     /// <summary>Draws the finished canvas, in the display mode's colours.</summary>
     private void Present(Rectangle area)
     {
-        _batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.LinearClamp, effect: _retro.For(_display));
-        _batch.Draw(_canvas, area, Color.White);
+        var sampler = _hud.Style is null ? SamplerState.LinearClamp : SamplerState.PointClamp;
+        _batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, sampler, effect: _retro.For(_display));
+        _batch.Draw(Canvas, area, Color.White);
         _batch.End();
     }
 
@@ -554,7 +574,7 @@ public sealed class NozzazGame : Game
         if (_screen == Screen.Options)
         {
             if (_optionsReturn == Screen.Paused) _hud.Draw(_batch, _world, _save.HighScore, _time, _usingPad);
-            _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * 0.7f);
+            _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * (Solid ? 1 : 0.7f));
             _menu.Draw(_batch, _font, _hud, _usingPad);
             return;
         }
@@ -562,7 +582,13 @@ public sealed class NozzazGame : Game
         switch (_screen)
         {
             case Screen.Title:
-                _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * 0.35f);
+                // A few solid colours cannot dim, so there the lettering gets black boxes over the demo flight.
+                if (!Solid) _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * 0.35f);
+                else
+                {
+                    _hud.Fill(_batch, 660, 680, 600, 220, Color.Black);
+                    _hud.Fill(_batch, 300, 930, 1320, 100, Color.Black);
+                }
                 _font.Draw(_batch, "NOZZAZ", new(960, 180), 210, cyan, 0.5f);
                 if (_time % 1f < 0.65f) _font.Draw(_batch, Prompt("PRESS ENTER", "PRESS A"), new(960, 700), 44, Color.White, 0.5f);
                 _font.Draw(_batch, $"HIGH SCORE {_save.HighScore:D7}", new(960, 800), 30, new Color(255, 190, 60), 0.5f);
@@ -575,20 +601,22 @@ public sealed class NozzazGame : Game
                 return;
             case Screen.GameOver:
             case Screen.Victory:
-                _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * Math.Min(0.7f, _screenTime));
+                if (Solid) _hud.Fill(_batch, 560, 320, 800, 440, Color.Black);
+                else _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * Math.Min(0.7f, _screenTime));
                 _font.Draw(_batch, _screen == Screen.Victory ? "THE CHOIR IS SILENT" : "GAME OVER", new(960, 380), 90,
                     _screen == Screen.Victory ? cyan : new Color(255, 80, 100), 0.5f);
                 _font.Draw(_batch, $"SCORE {_world.Score:D7}", new(960, 540), 50, Color.White, 0.5f);
                 if (_screenTime > 2) _font.Draw(_batch, Prompt("PRESS ENTER", "PRESS A"), new(960, 700), 34, Color.White, 0.5f);
                 break;
             default:
-                if (_flash > 0) _hud.Fill(_batch, 0, 0, Width, Height, Color.White * (_flash * 0.6f));
+                if (_flash > (Solid ? 0.6f : 0)) _hud.Fill(_batch, 0, 0, Width, Height, Color.White * (_flash * 0.6f));
                 _hud.Draw(_batch, _world, _save.HighScore, _time, _usingPad);
                 if (_banner > 0 && _screen == Screen.Playing)
                     _font.Draw(_batch, _world.Stage.Title, new(960, 250), 80, Color.White * Math.Min(1, _banner), 0.5f);
                 if (_screen == Screen.Paused)
                 {
-                    _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * 0.6f);
+                    if (Solid) _hud.Fill(_batch, 360, 380, 1200, 270, Color.Black);
+                    else _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * 0.6f);
                     _font.Draw(_batch, "PAUSED", new(960, 420), 90, cyan, 0.5f);
                     _font.Draw(_batch, Prompt("ESC resume    TAB options    Q quit to title", "START resume    RB options    VIEW quit to title"), new(960, 580), 30, Color.White, 0.5f);
                 }
@@ -633,10 +661,11 @@ public sealed class NozzazGame : Game
     {
         var theme = Theme.For(_world.Stage.Theme);
         GraphicsDevice.Clear(Color.Black);
-        _batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp);
+        _batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, _hud.Style is null ? SamplerState.LinearClamp : SamplerState.PointClamp);
 
         var index = Math.Max(0, _introLine);
-        var art = _assets.Find($"Intro/stage{_world.Stage.Number}_{index}.png");
+        var panel = $"Intro/stage{_world.Stage.Number}_{index}.png";
+        var art = _hud.Style is { } style ? _assets.Repainted(panel, style) : _assets.Find(panel);
         // The panels are 7:4, so they fill the screen and the captions sit on translucent bands.
         var view = new Rectangle(0, 0, Width, Height);
         if (art is not null)

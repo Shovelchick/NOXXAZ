@@ -19,11 +19,15 @@ public sealed class Font
             _glyphs[key[0]] = (new((int)g[0], (int)g[1], (int)g[2], (int)g[3]), g[4]);
     }
 
+    /// <summary>The retro style being drawn, if any.</summary>
+    public RetroStyle? Style { get; set; }
+
     public float Width(string text, float size) =>
         text.Sum(c => _glyphs.GetValueOrDefault(c).Advance) * size / BaseSize;
 
     public void Draw(SpriteBatch batch, string text, Vector2 position, float size, Color color, float align = 0)
     {
+        if (Style is not null) color = Style.Text(color);
         var scale = size / BaseSize;
         position.X -= Width(text, size) * align;
         var shadow = new Color((byte)0, (byte)0, (byte)0, color.A);

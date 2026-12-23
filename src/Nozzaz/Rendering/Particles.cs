@@ -63,13 +63,13 @@ public sealed class Particles
         }
     }
 
-    public void Draw(GraphicsDevice device, BasicEffect effect, Assets assets, Vector3 right, Vector3 up)
+    public void Draw(GraphicsDevice device, BasicEffect effect, Assets assets, Vector3 right, Vector3 up, RetroStyle? style)
     {
         device.DepthStencilState = DepthStencilState.DepthRead;
         device.RasterizerState = RasterizerState.CullNone;
-        device.SamplerStates[0] = SamplerState.LinearClamp;
-        Pass(true, BlendState.AlphaBlend, assets.Puff);
-        Pass(false, BlendState.Additive, assets.Glow);
+        device.SamplerStates[0] = style is null ? SamplerState.LinearClamp : SamplerState.PointClamp;
+        Pass(true, BlendState.AlphaBlend, style is null ? assets.Puff : assets.Disc);
+        Pass(false, style is null ? BlendState.Additive : BlendState.AlphaBlend, style is null ? assets.Glow : assets.Disc);
 
         void Pass(bool smoke, BlendState blend, Texture2D texture)
         {
@@ -78,8 +78,16 @@ public sealed class Particles
             {
                 if (p.Life <= 0 || p.Smoke != smoke) continue;
                 var color = p.Color * (Math.Min(1, p.Life / p.Duration * 1.6f) * (smoke ? 0.45f : 1));
-                var r = right * p.Size / 2;
-                var u = up * p.Size / 2;
+                var size = p.Size;
+                if (style is not null)
+                {
+                    // Solid dots that shrink away as they change colour.
+                    var age = 1 - p.Life / p.Duration;
+                    color = style.Particle(age, smoke);
+                    size *= 0.6f * (1 - age * 0.7f);
+                }
+                var r = right * size / 2;
+                var u = up * size / 2;
                 var a = new VertexPositionColorTexture(p.Position - r + u, color, new(0, 0));
                 var b = new VertexPositionColorTexture(p.Position + r + u, color, new(1, 0));
                 var c = new VertexPositionColorTexture(p.Position + r - u, color, new(1, 1));

@@ -9,8 +9,11 @@ namespace Nozzaz.Screens;
 /// <summary>In-flight instruments, laid out on the 1920×1080 canvas.</summary>
 public sealed class Hud(Assets assets, Font font)
 {
+    /// <summary>The retro style being drawn, if any.</summary>
+    public RetroStyle? Style { get; set; }
+
     public void Fill(SpriteBatch batch, float x, float y, float w, float h, Color color) =>
-        batch.Draw(assets.White, new Rectangle((int)x, (int)y, (int)w, (int)h), color);
+        batch.Draw(assets.White, new Rectangle((int)x, (int)y, (int)w, (int)h), Style?.Panel(color) ?? color);
 
     /// <summary>Whoever is speaking: their portrait beside their name and the line.</summary>
     /// <param name="shown">How many characters of the line to reveal; the panel is sized for all of them.</param>
@@ -25,7 +28,8 @@ public sealed class Hud(Assets assets, Font font)
 
         Fill(batch, at.X, at.Y, width, height, Color.Black * 0.72f);
         Fill(batch, at.X, at.Y, width, 3, accent);
-        if (assets.Find($"Portraits/{speaker.ToLowerInvariant()}.png") is { } face)
+        var file = $"Portraits/{speaker.ToLowerInvariant()}.png";
+        if ((Style is null ? assets.Find(file) : assets.Repainted(file, Style)) is { } face)
             batch.Draw(face, new Rectangle((int)at.X + pad, (int)at.Y + pad, portrait, portrait), Color.White);
 
         font.Draw(batch, speaker, new(textX, at.Y + pad), size * 1.15f, accent);
