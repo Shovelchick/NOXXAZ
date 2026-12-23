@@ -32,6 +32,7 @@ public sealed class NozzazGame : Game
     private Scene _scene = null!;
     private Font _font = null!;
     private Hud _hud = null!;
+    private TitleScreen _title = null!;
     private World _world = null!;
     private OptionsMenu _menu = null!;
     private RetroFilter _retro = null!;
@@ -81,6 +82,7 @@ public sealed class NozzazGame : Game
         _scene = new Scene(GraphicsDevice, _assets);
         _font = new Font(_assets);
         _hud = new Hud(_assets, _font);
+        _title = new TitleScreen(_assets);
         _retro = new RetroFilter(GraphicsDevice);
         ShowAs(_options.Flat ? DisplayMode.Procedural
             : _save.Display is { } saved && Enum.IsDefined(saved) ? saved
@@ -208,22 +210,11 @@ public sealed class NozzazGame : Game
         _save.Save();
         if (_optionsReturn == Screen.Paused) _audio.PauseMusic(true);
         _audio.Play("blip");
-        // Coming back to the title keeps the demo flight that was running behind the menu.
         Switch(_optionsReturn);
     }
 
     private void UpdateOptions()
     {
-        if (_optionsReturn == Screen.Title)
-        {
-            Simulate(Autopilot.Drive(_world), silent: true);
-            if (_world.IsOver || _world.IsComplete)
-            {
-                _world = new World(_stages[0], 3, 0);
-                _scene.Particles.Clear();
-            }
-        }
-
         var up = Pressed(Keys.Up, Buttons.DPadUp) || Pressed(Keys.W, Buttons.LeftThumbstickUp);
         var down = Pressed(Keys.Down, Buttons.DPadDown) || Pressed(Keys.S, Buttons.LeftThumbstickDown);
         var left = Pressed(Keys.Left, Buttons.DPadLeft) || Pressed(Keys.A, Buttons.LeftThumbstickLeft);
@@ -315,8 +306,6 @@ public sealed class NozzazGame : Game
         switch (_screen)
         {
             case Screen.Title:
-                Simulate(Autopilot.Drive(_world), silent: true);
-                if (_world.IsOver || _world.IsComplete || _screenTime > 45) ShowTitle();
                 if (Pressed(Keys.I, Buttons.Y)) { _save.InvertClimb = !_save.InvertClimb; _save.Save(); _audio.Play("blip"); }
                 if (Confirm) { _audio.Play("blip"); Switch(Screen.ShipSelect); }
                 else if (Pressed(Keys.Tab, Buttons.RightShoulder)) OpenOptions();
@@ -527,8 +516,11 @@ public sealed class NozzazGame : Game
         else if (_screen == Screen.ShipSelect) DrawShipSelect();
         else
         {
-            _scene.Draw(_world, _time);
-            _batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp);
+            var onTitle = _screen == Screen.Title || _screen == Screen.Options && _optionsReturn == Screen.Title;
+            if (onTitle) GraphicsDevice.Clear(Color.Black);
+            else _scene.Draw(_world, _time);
+            _batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, _hud.Style is null ? SamplerState.LinearClamp : SamplerState.PointClamp);
+            if (onTitle) _title.Draw(_batch, _time, _hud.Style);
             DrawOverlay();
             _batch.End();
         }
@@ -582,22 +574,19 @@ public sealed class NozzazGame : Game
         switch (_screen)
         {
             case Screen.Title:
-                // A few solid colours cannot dim, so there the lettering gets black boxes over the demo flight.
-                if (!Solid) _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * 0.35f);
-                else
-                {
-                    _hud.Fill(_batch, 660, 680, 600, 220, Color.Black);
-                    _hud.Fill(_batch, 300, 930, 1320, 100, Color.Black);
-                }
-                _font.Draw(_batch, "NOZZAZ", new(960, 180), 210, cyan, 0.5f);
-                if (_time % 1f < 0.65f) _font.Draw(_batch, Prompt("PRESS ENTER", "PRESS A"), new(960, 700), 44, Color.White, 0.5f);
-                _font.Draw(_batch, $"HIGH SCORE {_save.HighScore:D7}", new(960, 800), 30, new Color(255, 190, 60), 0.5f);
-                _font.Draw(_batch, Prompt("TAB  OPTIONS", "RB  OPTIONS"), new(960, 865), 30, Color.White, 0.5f);
+                // The foot of the painting fades into the black behind the menu.
+                _hud.Fill(_batch, 0, TitleScreen.ArtHeight, Width, Height - TitleScreen.ArtHeight, Color.Black);
+                if (!Solid)
+                    for (var i = 0; i < 24; i++)
+                        _hud.Fill(_batch, 0, TitleScreen.ArtHeight - 96 + i * 4, Width, 4, Color.Black * ((i + 1) / 24f));
+                if (_time % 1f < 0.65f) _font.Draw(_batch, Prompt("PRESS ENTER", "PRESS A"), new(960, 805), 44, Color.White, 0.5f);
+                _font.Draw(_batch, $"HIGH SCORE {_save.HighScore:D7}", new(960, 872), 30, new Color(255, 190, 60), 0.5f);
+                _font.Draw(_batch, Prompt("TAB  OPTIONS", "RB  OPTIONS"), new(960, 919), 30, Color.White, 0.5f);
                 _font.Draw(_batch, Prompt("ARROWS / WASD fly   SPACE fire   M missile   B bomb   O aim line   ESC pause",
-                    "STICK / D-PAD fly   A / RT fire   B missile   Y bomb   LB aim line   START pause"), new(960, 950), 24, cyan, 0.5f);
+                    "STICK / D-PAD fly   A / RT fire   B missile   Y bomb   LB aim line   START pause"), new(960, 968), 24, cyan, 0.5f);
                 _font.Draw(_batch, $"{Prompt("I", "Y")} invert climb: {(_save.InvertClimb ? "ON" : "OFF")}    {Prompt("G", "X")} display: {Name(_display)}    "
-                    + Prompt("F fullscreen    N mute    ESC quit", "LS fullscreen    RS mute    VIEW quit"), new(960, 995), 24, cyan, 0.5f);
-                _font.Draw(_batch, $"v{Version}", new(1890, 1035), 22, Color.Gray, 1);
+                    + Prompt("F fullscreen    N mute    ESC quit", "LS fullscreen    RS mute    VIEW quit"), new(960, 1005), 24, cyan, 0.5f);
+                _font.Draw(_batch, $"v{Version}", new(1890, 1042), 22, Color.Gray, 1);
                 return;
             case Screen.GameOver:
             case Screen.Victory:

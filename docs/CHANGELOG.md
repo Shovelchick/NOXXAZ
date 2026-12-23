@@ -10,6 +10,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The title screen is the animated NOXXAZ logo painting, in place of the demo flight and text title.
+
 ## [0.0.6] - 2026-12-23
 
 ### Changed
