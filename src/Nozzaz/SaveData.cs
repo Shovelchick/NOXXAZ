@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Nozzaz.Rendering;
 
 namespace Nozzaz;
 
@@ -9,7 +10,9 @@ public sealed class SaveData
 
     public int HighScore { get; set; }
     public bool InvertClimb { get; set; }
+    /// <summary>Written before there were display modes; read only when <see cref="Display"/> is missing.</summary>
     public bool FlatGraphics { get; set; }
+    public DisplayMode? Display { get; set; }
     public bool AimLine { get; set; }
     public int Ship { get; set; }
     public int MusicVolume { get; set; } = 10;

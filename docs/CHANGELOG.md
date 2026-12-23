@@ -10,6 +10,19 @@
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-23
+
+### Added
+
+- Display modes, cycled on the options screen or with G (X on a controller) on the title screen: Procedural, Fancy, CGA, EGA and VGA. CGA, EGA and VGA use 4, 16 and 256 colours at full resolution.
+- Full controller support, including fullscreen, mute, resume, back and quit.
+- On-screen instructions that follow whichever of keyboard or controller was used last.
+
+### Changed
+
+- The display mode replaces the textured or flat graphics setting.
+- Unplugging the controller in flight pauses the game.
+
 ## [0.0.4] - 2026-12-23
 
 ### Added

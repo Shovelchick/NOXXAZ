@@ -24,7 +24,7 @@ public sealed class OptionsMenu(SaveData save, IReadOnlyList<OptionsMenu.Item> i
         save.Save();
     }
 
-    public void Draw(SpriteBatch batch, Font font, Hud hud)
+    public void Draw(SpriteBatch batch, Font font, Hud hud, bool controller)
     {
         const float top = 230, spacing = 68, size = 32;
         var cyan = new Color(120, 230, 255);
@@ -45,6 +45,7 @@ public sealed class OptionsMenu(SaveData save, IReadOnlyList<OptionsMenu.Item> i
             font.Draw(batch, items[i].Value(), new(1460, y), size, chosen ? cyan : color, 1);
         }
 
-        font.Draw(batch, "UP / DOWN choose    LEFT / RIGHT change    ESC back", new(960, 925), 26, cyan, 0.5f);
+        font.Draw(batch, controller ? "D-PAD / STICK choose and change    B back"
+            : "UP / DOWN choose    LEFT / RIGHT change    ESC back", new(960, 925), 26, cyan, 0.5f);
     }
 }

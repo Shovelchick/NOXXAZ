@@ -23,11 +23,13 @@ Options: `-- --stage 3` starts at stage 3, `-- --fullscreen`, `-- --flat` starts
 | Smart missile | M | B |
 | Bomb | B | Y |
 | Aim line on/off | O | Left shoulder |
-| Pause | Esc | Start |
+| Pause / resume | Esc | Start (B also resumes) |
 | Options (title screen or pause) | Tab | Right shoulder |
-| Fullscreen / mute | F or F11 / N | |
+| Fullscreen / mute | F or F11 / N | Left stick click / right stick click |
 | Invert climb (title screen) | I | Y |
-| Textured or flat graphics | G | X |
+| Next display mode | G | X |
+| Confirm / back in menus | Enter / Esc | A / B (View on the title screen quits) |
+| Quit to title (paused) | Q | View |
 
 ## Ships
 
@@ -42,8 +44,13 @@ and takes a large bite out of a boss. Neither weapon targets fuel tanks.
 
 With the aim line on, its dots turn red while your present course would hit a wall or an enemy.
 
-The options screen sets music, effects and voice volume, fullscreen, graphics, screen shake,
+The options screen sets music, effects and voice volume, fullscreen, display mode, screen shake,
 radio captions, the aim line and inverted climb. Settings are saved between runs; mute is not.
+
+On-screen prompts follow whichever of keyboard and controller was used last, with Xbox button names.
+
+Display cycles through Procedural (flat colours), Fancy (photo textures), and CGA, EGA or VGA, which show
+the Fancy picture at full resolution in those adapters' 4, 16 or 256 colours, with ordered dithering.
 
 Match altitude to hit targets. Destroy fuel tanks to refuel. Fly through the openings in walls; the altimeter marks the next one in green.
 

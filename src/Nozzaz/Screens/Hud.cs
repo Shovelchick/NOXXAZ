@@ -39,7 +39,7 @@ public sealed class Hud(Assets assets, Font font)
         }
     }
 
-    public void Draw(SpriteBatch batch, World world, int highScore, float time)
+    public void Draw(SpriteBatch batch, World world, int highScore, float time, bool controller)
     {
         var cyan = new Color(120, 230, 255);
         font.Draw(batch, "SCORE", new(48, 32), 24, cyan);
@@ -61,13 +61,14 @@ public sealed class Hud(Assets assets, Font font)
             Fill(batch, 184 + i * 16, 988, 12, 28, world.Fuel > i * 4 ? fuel : Color.White * 0.08f);
 
         font.Draw(batch, "SHIELD", new(750, 982), 28, cyan);
+        Fill(batch, 916, 984, world.Ship.Shields * 40 - 2, 36, Color.Black * 0.6f);
         for (var i = 0; i < world.Ship.Shields; i++)
             Fill(batch, 920 + i * 40, 988, 30, 28, i < world.Shields ? cyan : Color.White * 0.12f);
 
         font.Draw(batch, $"SHIPS x{Math.Max(0, world.Lives)}", new(1224, 982), 28, cyan);
 
-        Weapon(1450, "M  MISSILE", world.MissileCooldown, world.Ship.MissileCooldown);
-        Weapon(1660, "B  BOMB", world.BombCooldown, world.Ship.BombCooldown);
+        Weapon(1450, controller ? "B  MISSILE" : "M  MISSILE", world.MissileCooldown, world.Ship.MissileCooldown);
+        Weapon(1660, controller ? "Y  BOMB" : "B  BOMB", world.BombCooldown, world.Ship.BombCooldown);
 
         void Weapon(float left, string label, float remaining, float cooldown)
         {

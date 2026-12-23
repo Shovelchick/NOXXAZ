@@ -5,6 +5,7 @@ using Nozzaz.Audio;
 using Nozzaz.Core;
 using Nozzaz.Rendering;
 using Nozzaz.Screens;
+using DisplayMode = Nozzaz.Rendering.DisplayMode;
 using N = System.Numerics;
 
 namespace Nozzaz;
@@ -31,6 +32,8 @@ public sealed class NozzazGame : Game
     private Hud _hud = null!;
     private World _world = null!;
     private OptionsMenu _menu = null!;
+    private RetroFilter _retro = null!;
+    private DisplayMode _display;
     private Screen _screen, _optionsReturn;
     private float _time, _screenTime, _banner;
     private int _introLine = -1;
@@ -38,6 +41,8 @@ public sealed class NozzazGame : Game
     private float _flash;
     private KeyboardState _keys, _previousKeys;
     private GamePadState _pad, _previousPad;
+    /// <summary>Whether the controller was used more recently than the keyboard; prompts follow it.</summary>
+    private bool _usingPad;
     private int _frame;
     private string? _capture;
 
@@ -70,7 +75,10 @@ public sealed class NozzazGame : Game
         _assets = new Assets(GraphicsDevice, _content);
         _audio = new AudioBank(_content);
         _scene = new Scene(GraphicsDevice, _assets);
-        _scene.Flat = _save.FlatGraphics || _options.Flat;
+        _retro = new RetroFilter(GraphicsDevice);
+        ShowAs(_options.Flat ? DisplayMode.Procedural
+            : _save.Display is { } saved && Enum.IsDefined(saved) ? saved
+            : _save.FlatGraphics ? DisplayMode.Procedural : DisplayMode.Fancy);
         _scene.AimLine = _save.AimLine;
         ApplySettings();
         _ship = _options.CaptureDirectory is null ? Math.Clamp(_save.Ship, 0, ShipSpec.All.Count - 1) : _options.Ship;
@@ -78,11 +86,13 @@ public sealed class NozzazGame : Game
         _hud = new Hud(_assets, _font);
         _menu = new OptionsMenu(_save, BuildOptions());
         _stages = [.. Enumerable.Range(1, 5).Select(i => StageData.Load(Path.Combine(_content, "Stages", $"stage{i}.json")))];
+        _usingPad = GamePad.GetState(PlayerIndex.One).IsConnected;
         ShowTitle();
     }
 
     protected override void UnloadContent()
     {
+        _retro.Dispose();
         _scene.Dispose();
         _audio.Dispose();
         _assets.Dispose();
@@ -97,6 +107,34 @@ public sealed class NozzazGame : Game
         _audio.VoiceVolume = _save.VoiceVolume / 10f;
         _scene.ShakeEnabled = _save.ScreenShake;
     }
+
+    /// <summary>Procedural draws flat colours; the other modes start from the textured picture.</summary>
+    private void ShowAs(DisplayMode mode)
+    {
+        _display = mode;
+        _scene.Flat = mode == DisplayMode.Procedural;
+    }
+
+    private void KeepDisplay(DisplayMode mode)
+    {
+        ShowAs(mode);
+        _save.Display = mode;
+        _save.Save();
+    }
+
+    private void CycleDisplay(int step)
+    {
+        var count = Enum.GetValues<DisplayMode>().Length;
+        KeepDisplay((DisplayMode)(((int)_display + step + count) % count));
+    }
+
+    private static string Name(DisplayMode mode) => mode switch
+    {
+        DisplayMode.Cga => "CGA  4 COLOURS",
+        DisplayMode.Ega => "EGA  16 COLOURS",
+        DisplayMode.Vga => "VGA  256 COLOURS",
+        _ => mode.ToString().ToUpperInvariant(),
+    };
 
     private void ToggleFullscreen()
     {
@@ -130,7 +168,11 @@ public sealed class NozzazGame : Game
             Volume("EFFECTS VOLUME", () => _save.EffectsVolume, v => _save.EffectsVolume = v, () => _audio.Play("blip")),
             Volume("VOICE VOLUME", () => _save.VoiceVolume, v => _save.VoiceVolume = v, _audio.SampleVoice),
             Switch("FULLSCREEN", () => OnOff(_graphics.IsFullScreen), ToggleFullscreen),
-            Switch("GRAPHICS", () => _scene.Flat ? "FLAT" : "TEXTURED", () => _save.FlatGraphics = _scene.Flat = !_scene.Flat),
+            new("DISPLAY", () => Name(_display), step =>
+            {
+                CycleDisplay(step);
+                _audio.Play("blip");
+            }),
             Switch("SCREEN SHAKE", () => OnOff(_save.ScreenShake), () => _save.ScreenShake = !_save.ScreenShake),
             Switch("RADIO CAPTIONS IN FLIGHT", () => OnOff(_save.Captions), () => _save.Captions = !_save.Captions),
             Switch("AIM LINE", () => OnOff(_scene.AimLine), () => _save.AimLine = _scene.AimLine = !_scene.AimLine),
@@ -232,9 +274,11 @@ public sealed class NozzazGame : Game
         (_previousPad, _pad) = (_pad, GamePad.GetState(PlayerIndex.One));
         _time += Step;
         _screenTime += Step;
+        var wasUsingPad = _usingPad;
+        NoteDevice();
 
-        if (Pressed(Keys.F11) || Pressed(Keys.F)) ToggleFullscreen();
-        if (Pressed(Keys.N)) _audio.Muted = !_audio.Muted;
+        if (Pressed(Keys.F11) || Pressed(Keys.F, Buttons.LeftStick)) ToggleFullscreen();
+        if (Pressed(Keys.N, Buttons.RightStick)) _audio.Muted = !_audio.Muted;
         if (Pressed(Keys.O, Buttons.LeftShoulder))
         {
             _scene.AimLine = !_scene.AimLine;
@@ -244,9 +288,7 @@ public sealed class NozzazGame : Game
         }
         if (Pressed(Keys.G, Buttons.X))
         {
-            _scene.Flat = !_scene.Flat;
-            _save.FlatGraphics = _scene.Flat;
-            _save.Save();
+            CycleDisplay(1);
             _audio.Play("blip");
         }
         _audio.Update(Step);
@@ -276,7 +318,8 @@ public sealed class NozzazGame : Game
                 break;
 
             case Screen.Playing:
-                if (Pressed(Keys.Escape, Buttons.Start) || !IsActive && _options.CaptureDirectory is null)
+                var unplugged = _previousPad.IsConnected && !_pad.IsConnected && wasUsingPad;
+                if (Pressed(Keys.Escape, Buttons.Start) || unplugged || !IsActive && _options.CaptureDirectory is null)
                 {
                     _audio.Pause(true);
                     Switch(Screen.Paused);
@@ -294,7 +337,7 @@ public sealed class NozzazGame : Game
                 break;
 
             case Screen.Paused:
-                if (Pressed(Keys.Escape, Buttons.Start) || Confirm) { _audio.Pause(false); Switch(Screen.Playing); }
+                if (Pressed(Keys.Escape, Buttons.Start) || Pressed(Keys.Back, Buttons.B) || Confirm) { _audio.Pause(false); Switch(Screen.Playing); }
                 else if (Pressed(Keys.Tab, Buttons.RightShoulder)) OpenOptions();
                 else if (Pressed(Keys.Q, Buttons.Back)) ShowTitle();
                 break;
@@ -311,6 +354,25 @@ public sealed class NozzazGame : Game
 
         base.Update(gameTime);
     }
+
+    private void NoteDevice()
+    {
+        if (!_pad.IsConnected)
+        {
+            _usingPad = false;
+            return;
+        }
+
+        // Sticks and triggers have to move well past rest, so a drifting one does not steal the prompts.
+        var moved = _pad.ThumbSticks.Left.LengthSquared() > 0.25f || _pad.ThumbSticks.Right.LengthSquared() > 0.25f
+            || _pad.Triggers.Left > 0.5f || _pad.Triggers.Right > 0.5f;
+        if (moved || Enum.GetValues<Buttons>().Any(b => _pad.IsButtonDown(b) && !_previousPad.IsButtonDown(b)))
+            _usingPad = true;
+        else if (_keys.GetPressedKeyCount() > 0)
+            _usingPad = false;
+    }
+
+    private string Prompt(string keyboard, string controller) => _usingPad ? controller : keyboard;
 
     private PlayerInput ReadInput()
     {
@@ -350,7 +412,7 @@ public sealed class NozzazGame : Game
             _audio.Play("blip");
             ShowIntro(_options.Stage, 3, 0);
         }
-        else if (Pressed(Keys.Escape, Buttons.Back)) ShowTitle();
+        else if (Pressed(Keys.Escape, Buttons.Back) || Pressed(Keys.Back, Buttons.B)) ShowTitle();
     }
 
     private void UpdateIntro()
@@ -462,17 +524,27 @@ public sealed class NozzazGame : Game
         var pp = GraphicsDevice.PresentationParameters;
         var scale = Math.Min(pp.BackBufferWidth / (float)Width, pp.BackBufferHeight / (float)Height);
         var size = new Point((int)(Width * scale), (int)(Height * scale));
-        _batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.LinearClamp);
-        _batch.Draw(_canvas, new Rectangle((pp.BackBufferWidth - size.X) / 2, (pp.BackBufferHeight - size.Y) / 2, size.X, size.Y), Color.White);
-        _batch.End();
+        Present(new Rectangle((pp.BackBufferWidth - size.X) / 2, (pp.BackBufferHeight - size.Y) / 2, size.X, size.Y));
 
         if (_capture is not null)
         {
+            using var shot = new RenderTarget2D(GraphicsDevice, Width, Height);
+            GraphicsDevice.SetRenderTarget(shot);
+            Present(new Rectangle(0, 0, Width, Height));
+            GraphicsDevice.SetRenderTarget(null);
             using var stream = File.Create(_capture);
-            _canvas.SaveAsPng(stream, Width, Height);
+            shot.SaveAsPng(stream, Width, Height);
             _capture = null;
         }
         base.Draw(gameTime);
+    }
+
+    /// <summary>Draws the finished canvas, in the display mode's colours.</summary>
+    private void Present(Rectangle area)
+    {
+        _batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.LinearClamp, effect: _retro.For(_display));
+        _batch.Draw(_canvas, area, Color.White);
+        _batch.End();
     }
 
     private void DrawOverlay()
@@ -481,9 +553,9 @@ public sealed class NozzazGame : Game
         var subtitle = _save.Captions || _screen is not (Screen.Playing or Screen.Paused) ? _audio.Speaking : null;
         if (_screen == Screen.Options)
         {
-            if (_optionsReturn == Screen.Paused) _hud.Draw(_batch, _world, _save.HighScore, _time);
+            if (_optionsReturn == Screen.Paused) _hud.Draw(_batch, _world, _save.HighScore, _time, _usingPad);
             _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * 0.7f);
-            _menu.Draw(_batch, _font, _hud);
+            _menu.Draw(_batch, _font, _hud, _usingPad);
             return;
         }
 
@@ -492,11 +564,13 @@ public sealed class NozzazGame : Game
             case Screen.Title:
                 _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * 0.35f);
                 _font.Draw(_batch, "NOZZAZ", new(960, 180), 210, cyan, 0.5f);
-                if (_time % 1f < 0.65f) _font.Draw(_batch, "PRESS ENTER", new(960, 700), 44, Color.White, 0.5f);
+                if (_time % 1f < 0.65f) _font.Draw(_batch, Prompt("PRESS ENTER", "PRESS A"), new(960, 700), 44, Color.White, 0.5f);
                 _font.Draw(_batch, $"HIGH SCORE {_save.HighScore:D7}", new(960, 800), 30, new Color(255, 190, 60), 0.5f);
-                _font.Draw(_batch, "TAB  OPTIONS", new(960, 865), 30, Color.White, 0.5f);
-                _font.Draw(_batch, "ARROWS / WASD fly   SPACE fire   M missile   B bomb   O aim line   ESC pause", new(960, 950), 24, cyan, 0.5f);
-                _font.Draw(_batch, $"I invert climb: {(_save.InvertClimb ? "ON" : "OFF")}    G graphics: {(_scene.Flat ? "FLAT" : "TEXTURED")}    F fullscreen    N mute", new(960, 995), 24, cyan, 0.5f);
+                _font.Draw(_batch, Prompt("TAB  OPTIONS", "RB  OPTIONS"), new(960, 865), 30, Color.White, 0.5f);
+                _font.Draw(_batch, Prompt("ARROWS / WASD fly   SPACE fire   M missile   B bomb   O aim line   ESC pause",
+                    "STICK / D-PAD fly   A / RT fire   B missile   Y bomb   LB aim line   START pause"), new(960, 950), 24, cyan, 0.5f);
+                _font.Draw(_batch, $"{Prompt("I", "Y")} invert climb: {(_save.InvertClimb ? "ON" : "OFF")}    {Prompt("G", "X")} display: {Name(_display)}    "
+                    + Prompt("F fullscreen    N mute    ESC quit", "LS fullscreen    RS mute    VIEW quit"), new(960, 995), 24, cyan, 0.5f);
                 _font.Draw(_batch, $"v{Version}", new(1890, 1035), 22, Color.Gray, 1);
                 return;
             case Screen.GameOver:
@@ -505,18 +579,18 @@ public sealed class NozzazGame : Game
                 _font.Draw(_batch, _screen == Screen.Victory ? "THE CHOIR IS SILENT" : "GAME OVER", new(960, 380), 90,
                     _screen == Screen.Victory ? cyan : new Color(255, 80, 100), 0.5f);
                 _font.Draw(_batch, $"SCORE {_world.Score:D7}", new(960, 540), 50, Color.White, 0.5f);
-                if (_screenTime > 2) _font.Draw(_batch, "PRESS ENTER", new(960, 700), 34, Color.White, 0.5f);
+                if (_screenTime > 2) _font.Draw(_batch, Prompt("PRESS ENTER", "PRESS A"), new(960, 700), 34, Color.White, 0.5f);
                 break;
             default:
                 if (_flash > 0) _hud.Fill(_batch, 0, 0, Width, Height, Color.White * (_flash * 0.6f));
-                _hud.Draw(_batch, _world, _save.HighScore, _time);
+                _hud.Draw(_batch, _world, _save.HighScore, _time, _usingPad);
                 if (_banner > 0 && _screen == Screen.Playing)
                     _font.Draw(_batch, _world.Stage.Title, new(960, 250), 80, Color.White * Math.Min(1, _banner), 0.5f);
                 if (_screen == Screen.Paused)
                 {
                     _hud.Fill(_batch, 0, 0, Width, Height, Color.Black * 0.6f);
                     _font.Draw(_batch, "PAUSED", new(960, 420), 90, cyan, 0.5f);
-                    _font.Draw(_batch, "ESC resume    TAB options    Q quit to title", new(960, 580), 30, Color.White, 0.5f);
+                    _font.Draw(_batch, Prompt("ESC resume    TAB options    Q quit to title", "START resume    RB options    VIEW quit to title"), new(960, 580), 30, Color.White, 0.5f);
                 }
                 break;
         }
@@ -550,7 +624,7 @@ public sealed class NozzazGame : Game
             for (var row = 0; row < stats.Length; row++)
                 _font.Draw(_batch, stats[row], new(x, 700 + row * 48), 28, color, 0.5f);
         }
-        _font.Draw(_batch, "LEFT / RIGHT choose    ENTER launch    ESC back", new(960, 1000), 26, cyan, 0.5f);
+        _font.Draw(_batch, Prompt("LEFT / RIGHT choose    ENTER launch    ESC back", "D-PAD choose    A launch    B back"), new(960, 1000), 26, cyan, 0.5f);
         _batch.End();
     }
 
@@ -594,7 +668,7 @@ public sealed class NozzazGame : Game
             var shown = line.Text[..Math.Min(line.Text.Length, (int)(_screenTime * 40))];
             _hud.Radio(_batch, line.Speaker, line.Text, new(1024, 24), 872, 224, 28, theme.Trim, shown.Length);
         }
-        _font.Draw(_batch, "SPACE next    ENTER skip", new(1856, 1030), 20, Color.LightGray, 1);
+        _font.Draw(_batch, Prompt("SPACE next    ENTER skip", "A next    START skip"), new(1856, 1030), 20, Color.LightGray, 1);
         _batch.End();
     }
 
