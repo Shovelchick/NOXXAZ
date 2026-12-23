@@ -5,7 +5,7 @@ Run:  python tools/make_portraits.py      (needs Pillow)
 import pathlib
 from PIL import Image
 
-CONTENT = pathlib.Path(__file__).resolve().parent.parent / "Nozzaz/Content"
+CONTENT = pathlib.Path(__file__).resolve().parent.parent / "Noxxaz/Content"
 # speaker: (panel, centre x, centre y, side) in panel pixels
 CROPS = {
     "hale": ("stage1_1", 640, 330, 520),

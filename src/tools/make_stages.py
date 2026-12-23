@@ -5,7 +5,7 @@ layout is placed by hand at a distance (Z) along the stage.
 """
 import json, pathlib
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "Nozzaz/Content/Stages"
+OUT = pathlib.Path(__file__).resolve().parent.parent / "Noxxaz/Content/Stages"
 
 def wall(z, x, w, lo, hi): return ("wall", dict(z=z, gapX=x, gapWidth=w, gapBottom=lo, gapTop=hi))
 def e(kind, z, x, y=0): return ("spawn", dict(z=z, kind=kind, x=x, y=y))

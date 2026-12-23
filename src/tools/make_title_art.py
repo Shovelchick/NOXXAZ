@@ -9,12 +9,40 @@ import numpy as np
 from PIL import Image
 
 TOOLS = Path(__file__).resolve().parent
-OUT = TOOLS.parent / "Nozzaz" / "Content" / "Title"
+OUT = TOOLS.parent / "Noxxaz" / "Content" / "Title"
 WIDTH = 1920
 
 source = Image.open(TOOLS / "art" / "noxxaz_logo.png").convert("RGB")
 HEIGHT = round(source.height * WIDTH / source.width)
 art = np.array(source.resize((WIDTH, HEIGHT), Image.LANCZOS))
+
+# The painting has a genre ribbon across its top left corner. Sky is painted over it: the colours around the
+# corner carried inwards, then grain and stars to match.
+RIBBON = 340  # how far along each edge the ribbon reaches, in source pixels
+reach = RIBBON * WIDTH / source.width
+rows, columns = np.mgrid[0:HEIGHT, 0:WIDTH]
+past = (columns + rows - reach) / np.sqrt(2)  # distance beyond the ribbon's long edge
+t = np.clip(1 - past / 70, 0, 1)
+cover = (t * t * (3 - 2 * t))[..., None]  # eased, so that the new sky has no visible edge
+eighth = (WIDTH // 8, HEIGHT // 8)
+low = cv2.inpaint(cv2.resize(art, eighth, interpolation=cv2.INTER_AREA),
+                  (cv2.resize(cover, eighth) > 0.02).astype(np.uint8), 12, cv2.INPAINT_TELEA)
+sky = cv2.GaussianBlur(cv2.resize(low, (WIDTH, HEIGHT), interpolation=cv2.INTER_CUBIC), (0, 0), 22).astype(np.float32)
+random = np.random.default_rng(7)
+# Faint clouds, as in the rest of the painting's sky.
+clouds = cv2.resize(random.normal(0, 1, (HEIGHT // 80 + 1, WIDTH // 80 + 1)).astype(np.float32), (WIDTH, HEIGHT),
+                    interpolation=cv2.INTER_CUBIC)
+sky *= 1 + 0.14 * cv2.GaussianBlur(clouds, (0, 0), 16)[..., None]
+sky *= (1 - 0.3 * np.clip((reach - columns - rows) / reach, 0, 1))[..., None]  # deeper space in the corner
+sky += cv2.GaussianBlur(random.normal(0, 5, (HEIGHT, WIDTH)).astype(np.float32), (0, 0), 0.8)[..., None]
+stars = np.zeros((HEIGHT, WIDTH, 3), np.float32)
+for _ in range(170):
+    at = (int(random.integers(0, reach)), int(random.integers(0, reach)))
+    brightness = float(random.random() ** 3) * 200 + 35
+    radius = 2 if random.random() < 0.05 else 1 if random.random() < 0.35 else 0
+    cv2.circle(stars, at, radius, (brightness * 0.8, brightness * 0.92, brightness), -1, cv2.LINE_AA)
+sky += cv2.GaussianBlur(stars, (0, 0), 0.7)
+art = np.clip(art * (1 - cover) + sky * cover, 0, 255).astype(np.uint8)
 
 # The emblem's outline, traced on a 2x crop of the source whose corner is at (250, 30).
 EMBLEM = [

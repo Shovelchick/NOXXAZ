@@ -1,4 +1,4 @@
-"""Renders NOZZAZ's original dialogue and radio callouts with the Kokoro-82M voice model.
+"""Renders NOXXAZ's original dialogue and radio callouts with the Kokoro-82M voice model.
 
 Run:  python tools/make_voice.py path/to/kokoro-v1.0.onnx path/to/voices-v1.0.bin
 (needs kokoro-onnx, numpy, scipy and ffmpeg). Model and voices are Apache-2.0.
@@ -10,7 +10,7 @@ import numpy as np
 from scipy import signal
 from kokoro_onnx import Kokoro
 
-CONTENT = pathlib.Path(__file__).resolve().parent.parent / "Nozzaz/Content"
+CONTENT = pathlib.Path(__file__).resolve().parent.parent / "Noxxaz/Content"
 OUT = CONTENT / "Voice"
 # speaker: (voice, speed, accent)
 CAST = {"HALE": ("bm_george", 0.98, "en-gb"), "VOSS": ("af_bella", 1.04, "en-us"),

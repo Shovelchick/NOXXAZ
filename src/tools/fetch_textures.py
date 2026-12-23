@@ -19,13 +19,13 @@ TEXTURES = {
     "tools/textures/painted_metal": ("green_metal_rust", 0.10, 0.68, 1.3),
     "tools/textures/metal_worn": ("rusty_metal_sheet", 0.20, 0.62, 1.2),
     "tools/textures/rock": ("rock_face_03", 0.35, 0.60, 1.2),
-    "Nozzaz/Content/Textures/dock_floor": ("metal_plate_02", 0.25, 0.60, 1.6),
-    "Nozzaz/Content/Textures/canyon_floor": ("red_laterite_soil_stones", 0.45, 0.60, 1.5),
-    "Nozzaz/Content/Textures/ice_floor": ("snow_02", 0.30, 0.70, 1.3),
-    "Nozzaz/Content/Textures/core_floor": ("metal_grate_rusty", 0.15, 0.58, 1.5),
-    "Nozzaz/Content/Textures/metal_panels": ("painted_metal_shutter", 0.20, 0.64, 1.3),
-    "Nozzaz/Content/Textures/metal_worn": ("rusty_metal_sheet", 0.20, 0.60, 1.3),
-    "Nozzaz/Content/Textures/rock": ("rock_face_03", 0.35, 0.60, 1.2),
+    "Noxxaz/Content/Textures/dock_floor": ("metal_plate_02", 0.25, 0.60, 1.6),
+    "Noxxaz/Content/Textures/canyon_floor": ("red_laterite_soil_stones", 0.45, 0.60, 1.5),
+    "Noxxaz/Content/Textures/ice_floor": ("snow_02", 0.30, 0.70, 1.3),
+    "Noxxaz/Content/Textures/core_floor": ("metal_grate_rusty", 0.15, 0.58, 1.5),
+    "Noxxaz/Content/Textures/metal_panels": ("painted_metal_shutter", 0.20, 0.64, 1.3),
+    "Noxxaz/Content/Textures/metal_worn": ("rusty_metal_sheet", 0.20, 0.60, 1.3),
+    "Noxxaz/Content/Textures/rock": ("rock_face_03", 0.35, 0.60, 1.2),
 }
 
 def main():

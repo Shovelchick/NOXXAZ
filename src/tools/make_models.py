@@ -1,4 +1,4 @@
-"""Builds NOZZAZ's original ships, enemies and bosses in Blender and bakes their textures.
+"""Builds NOXXAZ's original ships, enemies and bosses in Blender and bakes their textures.
 
 Run:  python tools/make_models.py          (needs the `bpy`, `numpy` and `pillow` packages)
 
@@ -14,7 +14,7 @@ from mathutils import Vector
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent
-OUT = ROOT.parent / "Nozzaz/Content/Models"
+OUT = ROOT.parent / "Noxxaz/Content/Models"
 TEX = ROOT / "textures"
 SIZE = 512
 

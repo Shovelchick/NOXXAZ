@@ -10,9 +10,12 @@
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-23
+
 ### Changed
 
-- The title screen is the animated NOXXAZ logo painting, in place of the demo flight and text title.
+- The title screen is the animated NOXXAZ logo painting, without its SHOOTER corner ribbon, in place of the demo flight and text title.
+- The game is renamed from NOZZAZ to NOXXAZ. Existing saved settings and scores carry over.
 
 ## [0.0.6] - 2026-12-23
 
@@ -79,7 +82,7 @@
 
 ### Added
 
-- NOZZAZ (working title), an original isometric scrolling shooter: altitude control, fuel, walls, enemies and a boss in each of five stages.
+- NOXXAZ, an original isometric scrolling shooter: altitude control, fuel, walls, enemies and a boss in each of five stages.
 - Voiced stage introductions and radio callouts, an original electronic soundtrack and sound effects.
 - Keyboard and gamepad controls, pause, fullscreen and a saved high score.
 

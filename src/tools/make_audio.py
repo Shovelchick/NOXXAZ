@@ -1,4 +1,4 @@
-"""Composes and renders NOZZAZ's original soundtrack and sound effects.
+"""Composes and renders NOXXAZ's original soundtrack and sound effects.
 
 Run:  python tools/make_audio.py     (needs numpy, scipy and ffmpeg)
 
@@ -9,7 +9,7 @@ import numpy as np
 from scipy import signal
 
 SR = 44100
-ROOT = pathlib.Path(__file__).resolve().parent.parent / "Nozzaz/Content/Audio"
+ROOT = pathlib.Path(__file__).resolve().parent.parent / "Noxxaz/Content/Audio"
 rng = np.random.default_rng(1982)
 
 def t_(n): return np.arange(n) / SR

@@ -1,4 +1,4 @@
-# NOZZAZ (working title)
+# NOXXAZ
 
 An original isometric scrolling shooter in MonoGame, on .NET 11 and C# 15.
 Five stages, each with a voiced introduction and a boss.
@@ -9,7 +9,7 @@ Needs the .NET 11 SDK.
 
 ```sh
 cd src
-dotnet run --project Nozzaz -c Release
+dotnet run --project Noxxaz -c Release
 ```
 
 Options: `-- --stage 3` starts at stage 3, `-- --fullscreen`, `-- --flat` starts with flat graphics, `-- --ship 2` picks the ship for a capture run, and `-- --capture <dir>` plays itself, saves screenshots and exits.
@@ -55,7 +55,7 @@ Match altitude to hit targets. Destroy fuel tanks to refuel. Fly through the ope
 
 ## Layout
 
-* `Nozzaz.Core`: simulation, no MonoGame dependency
-* `Nozzaz`: rendering, audio, screens and `Content`
-* `Nozzaz.Tests`: `dotnet test Nozzaz.Tests` (includes an autopilot run of all five stages)
-* `tools`: scripts that rebuild every asset; sources are listed in `Nozzaz/Content/ASSETS.md`
+* `Noxxaz.Core`: simulation, no MonoGame dependency
+* `Noxxaz`: rendering, audio, screens and `Content`
+* `Noxxaz.Tests`: `dotnet test Noxxaz.Tests` (includes an autopilot run of all five stages)
+* `tools`: scripts that rebuild every asset; sources are listed in `Noxxaz/Content/ASSETS.md`

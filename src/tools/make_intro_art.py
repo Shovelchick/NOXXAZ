@@ -2,13 +2,13 @@
 
 Run:  python tools/make_intro_art.py MODEL_DIR [stageN_line ...]
 (needs torch, diffusers, transformers and accelerate; a CPU with AVX-512/AMX or a GPU)
-Model licence: CreativeML Open RAIL++-M. Characters, ships and scenes are original to NOZZAZ.
+Model licence: CreativeML Open RAIL++-M. Characters, ships and scenes are original to NOXXAZ.
 """
 import pathlib, sys, time
 import torch
 from diffusers import EulerAncestralDiscreteScheduler, StableDiffusionXLPipeline
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "Nozzaz/Content/Intro"
+OUT = pathlib.Path(__file__).resolve().parent.parent / "Noxxaz/Content/Intro"
 
 VOSS = ("1girl, solo, adult woman, 30 years old, short auburn bob hair, green eyes, freckles, "
         "white and orange flight suit, shoulder harness")

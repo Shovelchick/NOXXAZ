@@ -5,7 +5,7 @@ Run:  python tools/make_font.py path/to/Orbitron.ttf     (needs pillow)
 import json, pathlib, sys
 from PIL import Image, ImageDraw, ImageFont
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "Nozzaz/Content/Fonts"
+OUT = pathlib.Path(__file__).resolve().parent.parent / "Noxxaz/Content/Fonts"
 font = ImageFont.truetype(sys.argv[1], 64)
 font.set_variation_by_name("Bold")
 atlas = Image.new("RGBA", (1024, 1024), (255, 255, 255, 0))
