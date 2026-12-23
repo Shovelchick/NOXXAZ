@@ -8,6 +8,35 @@
 
 </div>
 
+## [0.0.3] - 2026-12-23
+
+### Added
+
+- Illustrated panels for all five stage introductions.
+
+### Changed
+
+- Introduction art now fills the screen, with captions over it.
+
+### Fixed
+
+- Stray marks under some letters in on-screen text.
+
+## [0.0.2] - 2026-12-22
+
+### Added
+
+- Three selectable ships with their own handling, fuel, shields and weapon cooldowns.
+- A homing missile (M), a screen-clearing bomb (B) and an aiming line (O).
+
+### Changed
+
+- Mute moved from M to N.
+
+### Removed
+
+- The title screen subtitle.
+
 ## [0.0.1] - 2026-12-22
 
 ### Added
