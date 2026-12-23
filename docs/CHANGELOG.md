@@ -10,6 +10,12 @@
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-23
+
+### Changed
+
+- CGA, EGA and VGA each have their own look, drawn for their palettes with no dithering: CGA has black floors in cyan, magenta and white with a flashing collision warning, EGA uses 16 solid hand-picked colours with outlined ships, and VGA has 256-colour stepped shading and cleaned-up textures.
+
 ## [0.0.5] - 2026-12-23
 
 ### Added
@@ -22,7 +28,6 @@
 
 - The display mode replaces the textured or flat graphics setting.
 - Unplugging the controller in flight pauses the game.
-- CGA, EGA and VGA each have their own look, drawn for their palettes with no dithering: CGA has black floors in cyan, magenta and white with a flashing collision warning, EGA uses 16 solid hand-picked colours with outlined ships, and VGA has 256-colour stepped shading and cleaned-up textures.
 
 ## [0.0.4] - 2026-12-23
 
