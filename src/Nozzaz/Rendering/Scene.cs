@@ -290,23 +290,14 @@ public sealed class Scene : IDisposable
         if (!world.Alive) return;
 
         // Altitude guide: a dotted plumb line from the ship to its shadow.
-        for (var y = 0.15f; y < world.Player.Y - 0.3f; y += 0.45f)
-            Billboard(new(world.Player.X, y, world.Player.Z), 0.14f, _theme.Trim * 0.8f, BlendState.Additive);
+        for (var y = 0.15f; y < world.Player.Y - 0.3f; y += DotSpacing)
+            Billboard(new(world.Player.X, y, world.Player.Z), DotSize, _theme.Trim * 0.8f, BlendState.Additive);
         // Sight: two marks ahead at the ship's altitude show where shots will go.
-        foreach (var d in new[] { 7f, 12f })
+        // The full aim line replaces them.
+        foreach (var d in AimLine ? [] : new[] { 7f, 12f })
             Billboard(V(world.Player) + new Vector3(0, 0, d), 0.28f, new Color(120, 255, 190) * 0.6f, BlendState.Additive);
 
-        if (AimLine)
-        {
-            var dot = world.Player + new System.Numerics.Vector3(0, 0, world.Ship.Nose + 0.2f);
-            var color = Color.Lerp(_theme.Trim, Color.White, 0.55f);
-            for (; Core.View.Contains(dot, world.Player); dot.Z += 0.6f)
-            {
-                // Twice over, so that the dots stay readable on the pale stage floors.
-                Billboard(V(dot), 0.3f, color, BlendState.AlphaBlend);
-                Billboard(V(dot), 0.16f, Color.White, BlendState.AlphaBlend);
-            }
-        }
+        if (AimLine) DrawAimLine(world);
 
         var (spread, tail, flame) = world.Ship.Model switch
         {
@@ -316,6 +307,27 @@ public sealed class Scene : IDisposable
         };
         foreach (var x in new[] { -spread, spread })
             Billboard(V(world.Player) + new Vector3(x, -0.04f, tail), 0.55f + 0.12f * MathF.Sin(time * 50 + x * 9), flame, BlendState.Additive);
+    }
+
+    private const float DotSize = 0.14f, DotSpacing = 0.45f;
+
+    /// <summary>The same dots as the plumb line, from the nose onwards; red when the course ends in a crash.</summary>
+    private void DrawAimLine(World world)
+    {
+        var first = world.Player + new N.Vector3(0, 0, world.Ship.Nose + 0.2f);
+        var end = first;
+        while (Core.View.Contains(end, world.Player)) end.Z += DotSpacing;
+
+        var danger = world.CollisionAhead(end.Z - world.Player.Z);
+        // Red is painted rather than added, or it would wash out to white over the pale floors.
+        var color = danger ? new Color(255, 30, 30) : _theme.Trim * 0.8f;
+        var blend = danger ? BlendState.AlphaBlend : BlendState.Additive;
+        for (var dot = first; dot.Z < end.Z; dot.Z += DotSpacing)
+        {
+            // A painted dot this small is faint in a single pass, so the warning is laid on three times.
+            for (var pass = danger ? 3 : 1; pass > 0; pass--)
+                Billboard(V(dot), DotSize, color, blend);
+        }
     }
 
     /// <summary>The ships side by side for the selection screen, left to right.</summary>

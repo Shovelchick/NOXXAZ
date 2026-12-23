@@ -37,20 +37,22 @@ public sealed class Font
         }
     }
 
-    public void Wrapped(SpriteBatch batch, string text, Vector2 centre, float size, Color color, float width)
+    /// <summary>Breaks text into lines no wider than <paramref name="width"/>.</summary>
+    public List<string> Wrap(string text, float size, float width)
     {
+        var lines = new List<string>();
         var line = "";
         foreach (var word in text.Split(' '))
         {
             var next = line.Length == 0 ? word : $"{line} {word}";
             if (Width(next, size) > width && line.Length > 0)
             {
-                Draw(batch, line, centre, size, color, 0.5f);
-                centre.Y += size * 1.35f;
+                lines.Add(line);
                 line = word;
             }
             else line = next;
         }
-        Draw(batch, line, centre, size, color, 0.5f);
+        lines.Add(line);
+        return lines;
     }
 }

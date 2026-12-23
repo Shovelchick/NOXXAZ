@@ -235,47 +235,21 @@ public sealed class World
     {
         foreach (var enemy in Enemies)
         {
-            enemy.Age += dt;
             var ahead = enemy.Position.Z - Player.Z;
-            switch (enemy.Kind)
+            enemy.Timer -= enemy.Kind is EnemyKind.Turret or EnemyKind.Fighter ? dt : 0;
+            if (enemy.Kind == EnemyKind.Turret && enemy.Timer <= 0 && ahead is > 7 and < 24 && Alive)
             {
-                case EnemyKind.Turret:
-                    enemy.Timer -= dt;
-                    if (enemy.Timer <= 0 && ahead is > 7 and < 24 && Alive)
-                    {
-                        enemy.Timer = 2.6f - 0.2f * Stage.Number;
-                        FireAtPlayer(enemy.Position + new Vector3(0, 0.5f, 0), 12 + Stage.Number);
-                    }
-                    break;
-                case EnemyKind.Rocket:
-                    if (!enemy.Launched && ahead < 11 + 2 * Stage.Number % 5)
-                    {
-                        enemy.Launched = true;
-                        _events.Add(new RocketLaunched(enemy.Position));
-                    }
-                    if (enemy.Launched)
-                    {
-                        enemy.Velocity.Y += 5 * dt;
-                        if (enemy.Position.Y > 9) enemy.Dead = true;
-                    }
-                    break;
-                case EnemyKind.Drone:
-                    enemy.Velocity = new(MathF.Sin(enemy.Age * 2.2f) * 2.5f, 0, -2);
-                    break;
-                case EnemyKind.Fighter:
-                    var steer = new Vector2(Player.X - enemy.Position.X, Player.Y - enemy.Position.Y);
-                    var track = ahead > 8 ? 1.6f : 0;
-                    enemy.Velocity = new(Math.Clamp(steer.X, -1, 1) * track, Math.Clamp(steer.Y, -1, 1) * track, -5);
-                    enemy.Timer -= dt;
-                    if (enemy.Timer <= 0 && ahead is > 9 and < 22 && Alive)
-                    {
-                        enemy.Timer = 2.2f;
-                        FireAtPlayer(enemy.Position, 16);
-                    }
-                    break;
+                enemy.Timer = 2.6f - 0.2f * Stage.Number;
+                FireAtPlayer(enemy.Position + new Vector3(0, 0.5f, 0), 12 + Stage.Number);
+            }
+            else if (enemy.Kind == EnemyKind.Fighter && enemy.Timer <= 0 && ahead is > 9 and < 22 && Alive)
+            {
+                enemy.Timer = 2.2f;
+                FireAtPlayer(enemy.Position, 16);
             }
 
-            enemy.Position += enemy.Velocity * dt;
+            var at = enemy.Position;
+            if (Move(enemy, Player, dt)) _events.Add(new RocketLaunched(at));
 
             if (!enemy.Dead && Alive && Overlaps(enemy.Position, enemy.HalfSize, Player, PlayerHalfSize))
             {
@@ -284,6 +258,71 @@ public sealed class World
                 Damage();
             }
         }
+    }
+
+    /// <summary>Moves one enemy by one step. True when a rocket lifts off during it.</summary>
+    private bool Move(Enemy enemy, Vector3 player, float dt)
+    {
+        var lifted = false;
+        enemy.Age += dt;
+        var ahead = enemy.Position.Z - player.Z;
+        switch (enemy.Kind)
+        {
+            case EnemyKind.Rocket:
+                if (!enemy.Launched && ahead < 11 + 2 * Stage.Number % 5) enemy.Launched = lifted = true;
+                if (enemy.Launched)
+                {
+                    enemy.Velocity.Y += 5 * dt;
+                    if (enemy.Position.Y > 9) enemy.Dead = true;
+                }
+                break;
+            case EnemyKind.Drone:
+                enemy.Velocity = new(MathF.Sin(enemy.Age * 2.2f) * 2.5f, 0, -2);
+                break;
+            case EnemyKind.Fighter:
+                var steer = new Vector2(player.X - enemy.Position.X, player.Y - enemy.Position.Y);
+                var track = ahead > 8 ? 1.6f : 0;
+                enemy.Velocity = new(Math.Clamp(steer.X, -1, 1) * track, Math.Clamp(steer.Y, -1, 1) * track, -5);
+                break;
+        }
+
+        enemy.Position += enemy.Velocity * dt;
+        return lifted;
+    }
+
+    /// <summary>
+    /// True when holding the present course would fly the ship into a wall or an enemy
+    /// (fuel tanks included) before it has travelled <paramref name="distance"/> units.
+    /// </summary>
+    public bool CollisionAhead(float distance)
+    {
+        if (!Alive) return false;
+
+        var end = Player.Z + distance;
+        foreach (var barrier in Stage.Barriers)
+        {
+            var reach = Barrier.Thickness / 2 + PlayerHalfSize.Z;
+            if (barrier.Z + reach >= Player.Z && barrier.Z - reach <= end
+                && barrier.Blocks(Player.X, Player.Y, PlayerHalfSize.X, PlayerHalfSize.Y))
+            {
+                return true;
+            }
+        }
+
+        const float dt = 1f / 60;
+        foreach (var enemy in Enemies)
+        {
+            if (enemy.Dead) continue;
+            var ghost = enemy.Copy();
+            for (var ship = Player; ship.Z <= end && !ghost.Dead;)
+            {
+                ship.Z += Stage.ScrollSpeed * dt;
+                Move(ghost, ship, dt);
+                if (Overlaps(ghost.Position, ghost.HalfSize, ship, PlayerHalfSize)) return true;
+                if (ghost.Position.Z < ship.Z - 3) break;
+            }
+        }
+        return false;
     }
 
     private void StepBoss(float dt)
@@ -498,8 +537,14 @@ public sealed class World
         boss.HitFlash = 0.08f;
         damage = Math.Min(damage, boss.Health);
         Score += 50 * damage;
+        var half = boss.Data.Health / 2;
+        var wasAbove = boss.Health > half;
         boss.Health -= damage;
-        if (boss.Health > 0) return;
+        if (boss.Health > 0)
+        {
+            if (wasAbove && boss.Health <= half) _events.Add(new BossWounded(boss.Data.Name));
+            return;
+        }
 
         Score += 5000;
         _events.Add(new Explosion(boss.Position, 4));

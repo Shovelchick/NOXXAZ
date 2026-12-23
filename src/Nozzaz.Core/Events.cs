@@ -14,6 +14,7 @@ public readonly record struct FuelLow(float Fuel);
 public readonly record struct RocketLaunched(Vector3 At);
 public readonly record struct BarrierAhead(bool Climb);
 public readonly record struct BossArrived(string Name);
+public readonly record struct BossWounded(string Name);
 public readonly record struct BossDestroyed(string Name);
 public readonly record struct StageCleared(int Stage);
 
@@ -21,4 +22,4 @@ public readonly record struct StageCleared(int Stage);
 public union GameEvent(
     ShotFired, Explosion, PlayerHit, PlayerDied, FuelCollected, FuelLow,
     RocketLaunched, BarrierAhead, BossArrived, BossDestroyed, StageCleared,
-    MissileLaunched, BombDropped, BombDetonated);
+    MissileLaunched, BombDropped, BombDetonated, BossWounded);

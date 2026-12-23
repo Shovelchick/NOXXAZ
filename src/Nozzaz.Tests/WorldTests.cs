@@ -42,6 +42,36 @@ public class WorldTests
     }
 
     [Fact]
+    public void AWallInTheWayIsForeseenButAnOpeningIsNot()
+    {
+        Assert.True(new World(Empty(new Barrier(20, 0, 4, 4, 6)), 3, 0).CollisionAhead(25));
+        Assert.False(new World(Empty(new Barrier(20, 0, 4, 2, 4)), 3, 0).CollisionAhead(25));
+        Assert.False(new World(Empty(new Barrier(40, 0, 4, 4, 6)), 3, 0).CollisionAhead(25));
+    }
+
+    [Theory]
+    [InlineData(EnemyKind.Mine, 0, 3, true)]
+    [InlineData(EnemyKind.Mine, 5, 3, false)]
+    [InlineData(EnemyKind.Fighter, 0.5f, 3, true)]
+    [InlineData(EnemyKind.Turret, 0, 3, false)]
+    public void TheCollisionForecastMatchesWhatHappens(EnemyKind kind, float x, float y, bool expected)
+    {
+        var world = new World(Empty() with { Spawns = [new Spawn(20, kind, x, y)] }, 3, 0);
+        world.Step(Dt, default);
+        var forecast = world.CollisionAhead(25);
+
+        var crashed = false;
+        for (var i = 0; i < 60 * 4; i++)
+        {
+            foreach (var e in world.Step(Dt, default))
+                if (e is Explosion) crashed = true;
+        }
+
+        Assert.Equal(expected, forecast);
+        Assert.Equal(expected, crashed);
+    }
+
+    [Fact]
     public void FlyingIntoAWallCostsALife()
     {
         var world = new World(Empty(new Barrier(20, 0, 4, 4, 6)), 3, 0);

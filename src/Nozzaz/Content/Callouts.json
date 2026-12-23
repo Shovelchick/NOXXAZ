@@ -1,0 +1,79 @@
+{
+  "start": [
+    {"speaker": "VOSS", "text": "Kestrel on the line. Let's get loud."},
+    {"speaker": "VOSS", "text": "Throttle's open. Try to keep up."},
+    {"speaker": "HALE", "text": "Kestrel, you are cleared hot. Good hunting."}
+  ],
+  "climb": [
+    {"speaker": "RUIZ", "text": "Wall coming up! Climb, climb!"},
+    {"speaker": "RUIZ", "text": "Pull up! Over the top, go!"},
+    {"speaker": "PIP", "text": "Altitude, Lieutenant. More of it, please."}
+  ],
+  "low": [
+    {"speaker": "RUIZ", "text": "Barrier ahead! Get low and thread it!"},
+    {"speaker": "RUIZ", "text": "Nose down! Duck under it!"},
+    {"speaker": "PIP", "text": "Lower, Lieutenant. I like my fins attached."}
+  ],
+  "fuel_low": [
+    {"speaker": "PIP", "text": "Lieutenant, we are running on fumes. Tag a tank."},
+    {"speaker": "PIP", "text": "Fuel is low. This is my worried voice."},
+    {"speaker": "RUIZ", "text": "Tank's near dry! Blast something full!"}
+  ],
+  "fuel_got": [
+    {"speaker": "PIP", "text": "Fuel recovered. Delicious."},
+    {"speaker": "PIP", "text": "Tank topped up. Compliments to the enemy."},
+    {"speaker": "VOSS", "text": "Thanks for the drink."}
+  ],
+  "hit": [
+    {"speaker": "VOSS", "text": "I'm hit! Shields are holding, barely!"},
+    {"speaker": "VOSS", "text": "Ow! That one scratched the paint."},
+    {"speaker": "VOSS", "text": "Taking fire! Still flying!"}
+  ],
+  "shields_low": [
+    {"speaker": "PIP", "text": "Shields critical. One more and we are confetti."},
+    {"speaker": "HALE", "text": "Kestrel, your shields are almost gone. Be careful."}
+  ],
+  "lost": [
+    {"speaker": "HALE", "text": "Kestrel is down! Launch the spare, now!"},
+    {"speaker": "RUIZ", "text": "No, no! Get that backup ship in the air!"}
+  ],
+  "rocket": [
+    {"speaker": "RUIZ", "text": "Rockets in the dirt! Eyes up!"},
+    {"speaker": "RUIZ", "text": "Launch! Launch! Mind the rocket!"},
+    {"speaker": "PIP", "text": "Something pointy is leaving the ground."}
+  ],
+  "missile": [
+    {"speaker": "VOSS", "text": "Missile away."},
+    {"speaker": "VOSS", "text": "Go find a friend."},
+    {"speaker": "PIP", "text": "Smart missile launched. Smarter than most."}
+  ],
+  "bomb": [
+    {"speaker": "VOSS", "text": "Bomb out! Hold on to something!"},
+    {"speaker": "RUIZ", "text": "Big one dropping! Cover your ears!"},
+    {"speaker": "PIP", "text": "Deploying a very loud opinion."}
+  ],
+  "boss": [
+    {"speaker": "HALE", "text": "Massive contact, dead ahead. Weapons free."},
+    {"speaker": "PIP", "text": "Lieutenant, the large thing has noticed us."}
+  ],
+  "boss_half": [
+    {"speaker": "HALE", "text": "It's hurting. Keep the pressure on."},
+    {"speaker": "RUIZ", "text": "Armor's cracking! Hit it again!"}
+  ],
+  "boss_down": [
+    {"speaker": "RUIZ", "text": "Oh, that's a kill! Big one's burning!"},
+    {"speaker": "PIP", "text": "Target destroyed. I shall compose a short song."}
+  ],
+  "clear": [
+    {"speaker": "HALE", "text": "Sector clear. Outstanding flying, Kestrel."},
+    {"speaker": "HALE", "text": "Well done. The colonies owe you one."},
+    {"speaker": "RUIZ", "text": "Clean sweep! Drinks are on the old man."}
+  ],
+  "gameover": [
+    {"speaker": "HALE", "text": "Kestrel, respond. Kestrel, do you copy?"},
+    {"speaker": "PIP", "text": "Lieutenant? Please say something loud."}
+  ],
+  "victory": [
+    {"speaker": "HALE", "text": "All stations, the Choir is silent. Bring our pilot home."}
+  ]
+}

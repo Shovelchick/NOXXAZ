@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Microsoft.Xna.Framework.Audio;
+using Nozzaz.Core;
 using NVorbis;
 
 namespace Nozzaz.Audio;
@@ -10,6 +12,8 @@ public sealed class AudioBank : IDisposable
     private readonly Dictionary<string, SoundEffect> _sounds = [];
     private readonly Queue<(string Name, string Speaker, string Text)> _radio = new();
     private readonly Dictionary<string, float> _cooldowns = [];
+    private readonly Dictionary<string, Line[]> _callouts;
+    private readonly Dictionary<string, int> _lastPick = [];
     private SoundEffectInstance? _music;
     private SoundEffectInstance? _voice;
     private string? _track;
@@ -18,6 +22,8 @@ public sealed class AudioBank : IDisposable
     public AudioBank(string contentRoot)
     {
         _root = contentRoot;
+        _callouts = JsonSerializer.Deserialize<Dictionary<string, Line[]>>(
+            File.ReadAllText(Path.Combine(_root, "Callouts.json")), new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
         foreach (var path in Directory.EnumerateFiles(Path.Combine(_root, "Audio"), "*.wav"))
             _sounds[Path.GetFileNameWithoutExtension(path)] = LoadWave(path);
         foreach (var path in Directory.EnumerateFiles(Path.Combine(_root, "Voice"), "*.wav"))
@@ -55,6 +61,22 @@ public sealed class AudioBank : IDisposable
         if (_cooldowns.GetValueOrDefault(clip) > 0 || _radio.Count >= 2) return;
         _cooldowns[clip] = cooldown;
         _radio.Enqueue((clip, speaker, text));
+    }
+
+    /// <summary>Queues one of a category's radio lines, never the same one twice running.</summary>
+    /// <param name="chatter">Said only if the channel is free, so that it cannot delay a warning.</param>
+    public void Call(string category, float cooldown = 6, bool chatter = false)
+    {
+        if (_cooldowns.GetValueOrDefault(category) > 0 || _radio.Count >= 2) return;
+        if (chatter && (_voice is not null || _radio.Count > 0)) return;
+
+        var lines = _callouts[category];
+        var last = _lastPick.GetValueOrDefault(category, -1);
+        var pick = Random.Shared.Next(last < 0 || lines.Length == 1 ? lines.Length : lines.Length - 1);
+        if (last >= 0 && lines.Length > 1 && pick >= last) pick++;
+        _lastPick[category] = pick;
+        _cooldowns[category] = cooldown;
+        _radio.Enqueue((pick == 0 ? category : $"{category}_{pick + 1}", lines[pick].Speaker, lines[pick].Text));
     }
 
     public void Silence()

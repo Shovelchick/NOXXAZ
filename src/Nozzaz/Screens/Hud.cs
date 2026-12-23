@@ -12,6 +12,33 @@ public sealed class Hud(Assets assets, Font font)
     public void Fill(SpriteBatch batch, float x, float y, float w, float h, Color color) =>
         batch.Draw(assets.White, new Rectangle((int)x, (int)y, (int)w, (int)h), color);
 
+    /// <summary>Whoever is speaking: their portrait beside their name and the line.</summary>
+    /// <param name="shown">How many characters of the line to reveal; the panel is sized for all of them.</param>
+    public void Radio(SpriteBatch batch, string speaker, string text, Vector2 at, int width, int portrait,
+        float size, Color accent, int shown = int.MaxValue)
+    {
+        const int pad = 12, gap = 18;
+        var textX = at.X + pad + portrait + gap;
+        var lines = font.Wrap(text, size, width - portrait - 2 * pad - gap);
+        var lineHeight = size * 1.35f;
+        var height = (int)MathF.Max(portrait + 2 * pad, pad + size * 1.8f + lines.Count * lineHeight + pad);
+
+        Fill(batch, at.X, at.Y, width, height, Color.Black * 0.72f);
+        Fill(batch, at.X, at.Y, width, 3, accent);
+        if (assets.Find($"Portraits/{speaker.ToLowerInvariant()}.png") is { } face)
+            batch.Draw(face, new Rectangle((int)at.X + pad, (int)at.Y + pad, portrait, portrait), Color.White);
+
+        font.Draw(batch, speaker, new(textX, at.Y + pad), size * 1.15f, accent);
+        var y = at.Y + pad + size * 1.8f;
+        foreach (var line in lines)
+        {
+            if (shown <= 0) break;
+            font.Draw(batch, line[..Math.Min(line.Length, shown)], new(textX, y), size, Color.White);
+            shown -= line.Length + 1;
+            y += lineHeight;
+        }
+    }
+
     public void Draw(SpriteBatch batch, World world, int highScore, float time)
     {
         var cyan = new Color(120, 230, 255);
@@ -53,7 +80,7 @@ public sealed class Hud(Assets assets, Font font)
         }
 
         // Altimeter, with the next opening marked in green.
-        const float x = 1820, top = 300, height = 520;
+        const float x = 1820, top = 380, height = 460;
         float Y(float altitude) => top + height * (1 - altitude / Barrier.Height);
         Fill(batch, x, top, 26, height, Color.Black * 0.55f);
         var next = world.Stage.Barriers.FirstOrDefault(b => b.Z > world.Player.Z - 1);

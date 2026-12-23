@@ -13,6 +13,8 @@ public sealed class Enemy
     public bool Launched;
     public bool Dead;
 
+    public Enemy Copy() => (Enemy)MemberwiseClone();
+
     public Vector3 HalfSize => Kind switch
     {
         EnemyKind.Turret => new(0.8f, 0.6f, 0.8f),

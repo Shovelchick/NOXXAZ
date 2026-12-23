@@ -118,7 +118,7 @@ public sealed class NozzazGame : Game
     {
         _audio.Silence();
         _audio.Music($"stage{_world.Stage.Number}");
-        _audio.Say("start", "VOSS", "Kestrel on the line. Let's get loud.");
+        _audio.Call("start");
         _banner = 3;
         Switch(Screen.Playing);
     }
@@ -274,8 +274,7 @@ public sealed class NozzazGame : Game
         }
         _audio.Silence();
         _audio.Music(screen == Screen.Victory ? "title" : "intro");
-        if (screen == Screen.Victory) _audio.Say("victory", "HALE", "All stations, the Choir is silent. Bring our pilot home.", 0);
-        else _audio.Say("gameover", "HALE", "Kestrel, respond. Kestrel, do you copy?", 0);
+        _audio.Call(screen == Screen.Victory ? "victory" : "gameover", 0);
         Switch(screen);
     }
 
@@ -296,9 +295,9 @@ public sealed class NozzazGame : Game
             if (!silent) _audio.Play(name, volume, (_world.Player.X - at.X) / 10);
         }
 
-        void Say(string clip, string speaker, string text, float cooldown = 8)
+        void Say(string category, float cooldown = 8, bool chatter = false)
         {
-            if (!silent) _audio.Say(clip, speaker, text, cooldown);
+            if (!silent) _audio.Call(category, cooldown, chatter);
         }
 
         _ = gameEvent switch
@@ -310,12 +309,18 @@ public sealed class NozzazGame : Game
                 Sound(boom.Size > 1.5f ? "boom_big" : "boom_small", Math.Min(1, 0.35f + boom.Size * 0.4f), boom.At);
                 if (boom.Size > 1.5f) _scene.Shake = 0.7f;
             }),
-            PlayerHit hit => Do(() => { Sound("hit", 0.9f, hit.At); _scene.Shake = 0.5f; Say("hit", "VOSS", "I'm hit! Shields are holding, barely!"); }),
-            PlayerDied => Do(() => Say("lost", "HALE", "Kestrel is down! Launch the spare, now!", 3)),
-            FuelCollected => Do(() => { Sound("fuel", 0.7f, _world.Player); Say("fuel_got", "PIP", "Fuel recovered. Delicious.", 30); }),
-            FuelLow => Do(() => { Sound("alarm", 0.7f, _world.Player); Say("fuel_low", "PIP", "Lieutenant, we are running on fumes. Tag a tank.", 16); }),
-            MissileLaunched missile => Do(() => Sound("rocket", 0.8f, missile.At)),
-            BombDropped drop => Do(() => Sound("squelch", 0.6f, drop.At)),
+            PlayerHit hit => Do(() =>
+            {
+                Sound("hit", 0.9f, hit.At);
+                _scene.Shake = 0.5f;
+                if (_world.Shields == 1) Say("shields_low");
+                else Say("hit");
+            }),
+            PlayerDied => Do(() => Say("lost", 3)),
+            FuelCollected => Do(() => { Sound("fuel", 0.7f, _world.Player); Say("fuel_got", 30); }),
+            FuelLow => Do(() => { Sound("alarm", 0.7f, _world.Player); Say("fuel_low", 16); }),
+            MissileLaunched missile => Do(() => { Sound("rocket", 0.8f, missile.At); Say("missile", 15, chatter: true); }),
+            BombDropped drop => Do(() => { Sound("squelch", 0.6f, drop.At); Say("bomb", 15, chatter: true); }),
             BombDetonated blast => Do(() =>
             {
                 _scene.Particles.Explode(new(blast.At.X, blast.At.Y, blast.At.Z), 3);
@@ -323,15 +328,12 @@ public sealed class NozzazGame : Game
                 _scene.Shake = 1;
                 _flash = 1;
             }),
-            RocketLaunched rocket => Do(() => { Sound("rocket", 0.5f, rocket.At); Say("rocket", "RUIZ", "Rockets in the dirt! Eyes up!", 25); }),
-            BarrierAhead wall => Do(() =>
-            {
-                if (wall.Climb) Say("climb", "RUIZ", "Wall coming up! Climb, climb!", 14);
-                else Say("low", "RUIZ", "Barrier ahead! Get low and thread it!", 14);
-            }),
-            BossArrived => Do(() => { if (!silent) { _audio.Music("boss"); _audio.Play("alarm"); } Say("boss", "HALE", "Massive contact, dead ahead. Weapons free."); }),
-            BossDestroyed => Do(() => Say("boss_down", "RUIZ", "Oh, that's a kill! Big one's burning!")),
-            StageCleared => Do(() => Say("clear", "HALE", "Sector clear. Outstanding flying, Kestrel.")),
+            RocketLaunched rocket => Do(() => { Sound("rocket", 0.5f, rocket.At); Say("rocket", 25); }),
+            BarrierAhead wall => Do(() => Say(wall.Climb ? "climb" : "low", 14)),
+            BossArrived => Do(() => { if (!silent) { _audio.Music("boss"); _audio.Play("alarm"); } Say("boss"); }),
+            BossWounded => Do(() => Say("boss_half")),
+            BossDestroyed => Do(() => Say("boss_down")),
+            StageCleared => Do(() => Say("clear")),
         };
 
         static bool Do(Action action) { action(); return true; }
@@ -408,7 +410,7 @@ public sealed class NozzazGame : Game
         }
 
         if (subtitle is { } line && _screen != Screen.Paused)
-            _font.Draw(_batch, $"{line.Speaker}: {line.Text}", new(960, 910), 28, new Color(190, 255, 200), 0.5f);
+            _hud.Radio(_batch, line.Speaker, line.Text, new(1280, 104), 592, 128, 21, new Color(190, 255, 200));
     }
 
     private void DrawShipSelect()
@@ -440,7 +442,7 @@ public sealed class NozzazGame : Game
         _batch.End();
     }
 
-    /// <summary>Stage introduction: letterboxed key art with a slow push-in and voiced captions.</summary>
+    /// <summary>Stage introduction: full-screen key art with a slow push-in, voiced by the radio panel.</summary>
     private void DrawIntro()
     {
         var theme = Theme.For(_world.Stage.Theme);
@@ -469,19 +471,18 @@ public sealed class NozzazGame : Game
             }
         }
 
-        _hud.Fill(_batch, 0, 0, Width, 100, Color.Black * 0.55f);
-        _hud.Fill(_batch, 0, 820, Width, Height - 820, Color.Black * 0.65f);
-        _font.Draw(_batch, $"STAGE {_world.Stage.Number}", new(64, 36), 34, theme.Trim);
-        _font.Draw(_batch, _world.Stage.Title, new(1856, 36), 40, Color.White, 1);
+        var titleWidth = MathF.Max(_font.Width(_world.Stage.Title, 40), _font.Width("STAGE 0", 34));
+        _hud.Fill(_batch, 40, 24, titleWidth + 48, 124, Color.Black * 0.65f);
+        _font.Draw(_batch, $"STAGE {_world.Stage.Number}", new(64, 40), 34, theme.Trim);
+        _font.Draw(_batch, _world.Stage.Title, new(64, 90), 40, Color.White);
 
         if (_introLine >= 0 && _introLine < _world.Stage.Intro.Count)
         {
             var line = _world.Stage.Intro[_introLine];
             var shown = line.Text[..Math.Min(line.Text.Length, (int)(_screenTime * 40))];
-            _font.Draw(_batch, line.Speaker, new(960, 840), 30, theme.Trim, 0.5f);
-            _font.Wrapped(_batch, shown, new(960, 892), 36, Color.White, 1600);
+            _hud.Radio(_batch, line.Speaker, line.Text, new(1024, 24), 872, 224, 28, theme.Trim, shown.Length);
         }
-        _font.Draw(_batch, "SPACE next    ENTER skip", new(1856, 1030), 20, Color.Gray, 1);
+        _font.Draw(_batch, "SPACE next    ENTER skip", new(1856, 1030), 20, Color.LightGray, 1);
         _batch.End();
     }
 

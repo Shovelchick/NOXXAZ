@@ -2,7 +2,8 @@
 
 Run:  python tools/make_voice.py path/to/kokoro-v1.0.onnx path/to/voices-v1.0.bin
 (needs kokoro-onnx, numpy, scipy and ffmpeg). Model and voices are Apache-2.0.
-Intro lines are read from Content/Stages/*.json so text and audio cannot drift apart.
+Callouts are read from Content/Callouts.json and intro lines from Content/Stages/*.json,
+so text and audio cannot drift apart.
 """
 import json, pathlib, subprocess, sys
 import numpy as np
@@ -14,22 +15,6 @@ OUT = CONTENT / "Voice"
 # speaker: (voice, speed, accent)
 CAST = {"HALE": ("bm_george", 0.98, "en-gb"), "VOSS": ("af_bella", 1.04, "en-us"),
         "PIP": ("bf_emma", 1.02, "en-gb"), "RUIZ": ("am_fenrir", 1.02, "en-us")}
-
-CALLOUTS = {
-    "climb": ("RUIZ", "Wall coming up! Climb, climb!"),
-    "low": ("RUIZ", "Barrier ahead! Get low and thread it!"),
-    "fuel_low": ("PIP", "Lieutenant, we are running on fumes. Tag a tank."),
-    "fuel_got": ("PIP", "Fuel recovered. Delicious."),
-    "hit": ("VOSS", "I'm hit! Shields are holding, barely!"),
-    "lost": ("HALE", "Kestrel is down! Launch the spare, now!"),
-    "rocket": ("RUIZ", "Rockets in the dirt! Eyes up!"),
-    "boss": ("HALE", "Massive contact, dead ahead. Weapons free."),
-    "boss_down": ("RUIZ", "Oh, that's a kill! Big one's burning!"),
-    "clear": ("HALE", "Sector clear. Outstanding flying, Kestrel."),
-    "gameover": ("HALE", "Kestrel, respond. Kestrel, do you copy?"),
-    "victory": ("HALE", "All stations, the Choir is silent. Bring our pilot home."),
-    "start": ("VOSS", "Kestrel on the line. Let's get loud."),
-}
 
 def radio(x, sr, amount):
     """Band-limits and saturates speech so that it sounds like it came over a cockpit set."""
@@ -51,8 +36,10 @@ def main(model, voices):
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(sr), "-ac", "1",
                         "-i", "-", "-ar", "44100", str(OUT / f"{name}.wav")], input=pcm, check=True)
 
-    for name, (speaker, text) in CALLOUTS.items():
-        render(name, speaker, text, 0.85)
+    # A category's first line is <category>.wav, the rest are <category>_2.wav and so on.
+    for category, lines in json.loads((CONTENT / "Callouts.json").read_text()).items():
+        for i, line in enumerate(lines):
+            render(category if i == 0 else f"{category}_{i + 1}", line["speaker"], line["text"], 0.85)
     for stage in sorted((CONTENT / "Stages").glob("stage*.json")):
         data = json.loads(stage.read_text())
         for i, line in enumerate(data["intro"]):

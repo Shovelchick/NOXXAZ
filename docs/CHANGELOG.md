@@ -8,6 +8,17 @@
 
 </div>
 
+## [Unreleased]
+
+### Added
+
+- More radio voice lines.
+- Speaker portraits and captions in the upper right.
+
+### Changed
+
+- Aim line dots match the altitude dots and turn red on a collision course.
+
 ## [0.0.3] - 2026-12-23
 
 ### Added
