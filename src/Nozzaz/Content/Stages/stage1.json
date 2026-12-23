@@ -1,0 +1,328 @@
+{
+ "number": 1,
+ "title": "THE TOLLGATE",
+ "theme": "dock",
+ "length": 520,
+ "scrollSpeed": 8,
+ "walled": true,
+ "boss": {
+  "name": "GATEWARDEN",
+  "model": "boss1",
+  "health": 30,
+  "fireInterval": 1.9,
+  "volley": 1
+ },
+ "intro": [
+  {
+   "speaker": "HALE",
+   "text": "Six mining colonies stopped answering in a single night."
+  },
+  {
+   "speaker": "HALE",
+   "text": "Something calling itself the Choir owns their machines now."
+  },
+  {
+   "speaker": "VOSS",
+   "text": "And the only road in is the Tollgate dock ring."
+  },
+  {
+   "speaker": "PIP",
+   "text": "Reminder: our tank is small. Theirs are large and flammable."
+  },
+  {
+   "speaker": "VOSS",
+   "text": "Then we drink theirs. Kestrel, launching."
+  }
+ ],
+ "barriers": [
+  {
+   "z": 70,
+   "gapX": 0,
+   "gapWidth": 7,
+   "gapBottom": 2,
+   "gapTop": 6
+  },
+  {
+   "z": 160,
+   "gapX": -4,
+   "gapWidth": 6,
+   "gapBottom": 0,
+   "gapTop": 3.5
+  },
+  {
+   "z": 260,
+   "gapX": 4,
+   "gapWidth": 6,
+   "gapBottom": 2.5,
+   "gapTop": 6
+  },
+  {
+   "z": 352,
+   "gapX": 0,
+   "gapWidth": 16,
+   "gapBottom": 3.4,
+   "gapTop": 6.2
+  },
+  {
+   "z": 440,
+   "gapX": -3,
+   "gapWidth": 5,
+   "gapBottom": 0,
+   "gapTop": 3
+  }
+ ],
+ "spawns": [
+  {
+   "z": 30,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 36,
+   "kind": "FuelTank",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 48,
+   "kind": "Turret",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 84,
+   "kind": "FuelTank",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 88,
+   "kind": "FuelTank",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 92,
+   "kind": "FuelTank",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 100,
+   "kind": "Turret",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 100,
+   "kind": "Turret",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 118,
+   "kind": "Drone",
+   "x": 0,
+   "y": 3
+  },
+  {
+   "z": 121,
+   "kind": "Drone",
+   "x": 3,
+   "y": 3
+  },
+  {
+   "z": 121,
+   "kind": "Drone",
+   "x": -3,
+   "y": 3
+  },
+  {
+   "z": 134,
+   "kind": "Rocket",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 138,
+   "kind": "Rocket",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 176,
+   "kind": "FuelTank",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 188,
+   "kind": "Dish",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 192,
+   "kind": "Turret",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 210,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 210,
+   "kind": "FuelTank",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 232,
+   "kind": "Drone",
+   "x": 0,
+   "y": 4
+  },
+  {
+   "z": 235,
+   "kind": "Drone",
+   "x": 3,
+   "y": 4
+  },
+  {
+   "z": 235,
+   "kind": "Drone",
+   "x": -3,
+   "y": 4
+  },
+  {
+   "z": 276,
+   "kind": "Rocket",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 280,
+   "kind": "Rocket",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 280,
+   "kind": "Turret",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 284,
+   "kind": "Rocket",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 284,
+   "kind": "Turret",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 288,
+   "kind": "Turret",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 300,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 318,
+   "kind": "Fighter",
+   "x": -3,
+   "y": 3
+  },
+  {
+   "z": 326,
+   "kind": "Fighter",
+   "x": 3,
+   "y": 4
+  },
+  {
+   "z": 368,
+   "kind": "FuelTank",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 374,
+   "kind": "FuelTank",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 392,
+   "kind": "Turret",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 392,
+   "kind": "Turret",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 410,
+   "kind": "Drone",
+   "x": 0,
+   "y": 2.5
+  },
+  {
+   "z": 413,
+   "kind": "Drone",
+   "x": 3,
+   "y": 2.5
+  },
+  {
+   "z": 413,
+   "kind": "Drone",
+   "x": -3,
+   "y": 2.5
+  },
+  {
+   "z": 456,
+   "kind": "FuelTank",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 468,
+   "kind": "Rocket",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 472,
+   "kind": "Rocket",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 490,
+   "kind": "FuelTank",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 496,
+   "kind": "FuelTank",
+   "x": -2,
+   "y": 0
+  }
+ ]
+}

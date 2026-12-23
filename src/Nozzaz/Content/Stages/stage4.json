@@ -1,0 +1,395 @@
+{
+ "number": 4,
+ "title": "THE SHOAL",
+ "theme": "space",
+ "length": 660,
+ "scrollSpeed": 9.5,
+ "walled": false,
+ "boss": {
+  "name": "BROODHULL",
+  "model": "boss4",
+  "health": 70,
+  "fireInterval": 1.4,
+  "volley": 3
+ },
+ "intro": [
+  {
+   "speaker": "RUIZ",
+   "text": "Open space. No walls. Finally, room to breathe."
+  },
+  {
+   "speaker": "PIP",
+   "text": "Correction: energy lattices and very many rocks."
+  },
+  {
+   "speaker": "HALE",
+   "text": "Their mothership is hiding in the shoal. Find it."
+  },
+  {
+   "speaker": "VOSS",
+   "text": "And if it finds me first?"
+  },
+  {
+   "speaker": "RUIZ",
+   "text": "Then shoot it until it regrets looking."
+  }
+ ],
+ "barriers": [
+  {
+   "z": 86,
+   "gapX": 0,
+   "gapWidth": 6,
+   "gapBottom": 1.5,
+   "gapTop": 4.5
+  },
+  {
+   "z": 196,
+   "gapX": -4,
+   "gapWidth": 5,
+   "gapBottom": 2.5,
+   "gapTop": 6
+  },
+  {
+   "z": 296,
+   "gapX": 4,
+   "gapWidth": 5,
+   "gapBottom": 0,
+   "gapTop": 3.5
+  },
+  {
+   "z": 414,
+   "gapX": 0,
+   "gapWidth": 4,
+   "gapBottom": 3.5,
+   "gapTop": 6.2
+  },
+  {
+   "z": 444,
+   "gapX": 0,
+   "gapWidth": 4,
+   "gapBottom": 0,
+   "gapTop": 2.8
+  },
+  {
+   "z": 560,
+   "gapX": -3,
+   "gapWidth": 5,
+   "gapBottom": 2,
+   "gapTop": 5
+  }
+ ],
+ "spawns": [
+  {
+   "z": 30,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 44,
+   "kind": "Drone",
+   "x": 0,
+   "y": 3
+  },
+  {
+   "z": 47,
+   "kind": "Drone",
+   "x": 3,
+   "y": 3
+  },
+  {
+   "z": 47,
+   "kind": "Drone",
+   "x": -3,
+   "y": 3
+  },
+  {
+   "z": 60,
+   "kind": "Mine",
+   "x": 2,
+   "y": 3
+  },
+  {
+   "z": 64,
+   "kind": "Mine",
+   "x": -2,
+   "y": 3
+  },
+  {
+   "z": 100,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 112,
+   "kind": "Fighter",
+   "x": -3,
+   "y": 2
+  },
+  {
+   "z": 116,
+   "kind": "Fighter",
+   "x": 3,
+   "y": 4
+  },
+  {
+   "z": 130,
+   "kind": "FuelTank",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 146,
+   "kind": "Drone",
+   "x": 0,
+   "y": 5
+  },
+  {
+   "z": 149,
+   "kind": "Drone",
+   "x": 3,
+   "y": 5
+  },
+  {
+   "z": 149,
+   "kind": "Drone",
+   "x": -3,
+   "y": 5
+  },
+  {
+   "z": 158,
+   "kind": "Drone",
+   "x": 0,
+   "y": 1.5
+  },
+  {
+   "z": 161,
+   "kind": "Drone",
+   "x": 3,
+   "y": 1.5
+  },
+  {
+   "z": 161,
+   "kind": "Drone",
+   "x": -3,
+   "y": 1.5
+  },
+  {
+   "z": 172,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 212,
+   "kind": "FuelTank",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 222,
+   "kind": "Mine",
+   "x": -3,
+   "y": 4
+  },
+  {
+   "z": 226,
+   "kind": "Mine",
+   "x": 0,
+   "y": 2
+  },
+  {
+   "z": 230,
+   "kind": "Mine",
+   "x": 3,
+   "y": 4
+  },
+  {
+   "z": 246,
+   "kind": "Fighter",
+   "x": 0,
+   "y": 3
+  },
+  {
+   "z": 249,
+   "kind": "Fighter",
+   "x": 3,
+   "y": 3
+  },
+  {
+   "z": 249,
+   "kind": "Fighter",
+   "x": -3,
+   "y": 3
+  },
+  {
+   "z": 270,
+   "kind": "FuelTank",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 270,
+   "kind": "FuelTank",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 312,
+   "kind": "FuelTank",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 322,
+   "kind": "Drone",
+   "x": 0,
+   "y": 2
+  },
+  {
+   "z": 328,
+   "kind": "Drone",
+   "x": 2,
+   "y": 4
+  },
+  {
+   "z": 334,
+   "kind": "Drone",
+   "x": -2,
+   "y": 3
+  },
+  {
+   "z": 350,
+   "kind": "FuelTank",
+   "x": -1,
+   "y": 0
+  },
+  {
+   "z": 362,
+   "kind": "Fighter",
+   "x": 5,
+   "y": 3
+  },
+  {
+   "z": 366,
+   "kind": "Fighter",
+   "x": -5,
+   "y": 3
+  },
+  {
+   "z": 370,
+   "kind": "Fighter",
+   "x": 0,
+   "y": 5
+  },
+  {
+   "z": 388,
+   "kind": "FuelTank",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 460,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 476,
+   "kind": "Fighter",
+   "x": 0,
+   "y": 2.5
+  },
+  {
+   "z": 479,
+   "kind": "Fighter",
+   "x": 3,
+   "y": 2.5
+  },
+  {
+   "z": 479,
+   "kind": "Fighter",
+   "x": -3,
+   "y": 2.5
+  },
+  {
+   "z": 500,
+   "kind": "FuelTank",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 512,
+   "kind": "Mine",
+   "x": -4,
+   "y": 2
+  },
+  {
+   "z": 516,
+   "kind": "Mine",
+   "x": -1,
+   "y": 3
+  },
+  {
+   "z": 520,
+   "kind": "Mine",
+   "x": 2,
+   "y": 4
+  },
+  {
+   "z": 534,
+   "kind": "FuelTank",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 578,
+   "kind": "Drone",
+   "x": 0,
+   "y": 4
+  },
+  {
+   "z": 581,
+   "kind": "Drone",
+   "x": 3,
+   "y": 4
+  },
+  {
+   "z": 581,
+   "kind": "Drone",
+   "x": -3,
+   "y": 4
+  },
+  {
+   "z": 598,
+   "kind": "FuelTank",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 598,
+   "kind": "FuelTank",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 614,
+   "kind": "Fighter",
+   "x": 3,
+   "y": 2
+  },
+  {
+   "z": 618,
+   "kind": "Fighter",
+   "x": -3,
+   "y": 4
+  },
+  {
+   "z": 636,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  }
+ ]
+}

@@ -1,0 +1,422 @@
+{
+ "number": 5,
+ "title": "THE CHOIR CORE",
+ "theme": "core",
+ "length": 700,
+ "scrollSpeed": 10,
+ "walled": true,
+ "boss": {
+  "name": "THE CANTOR",
+  "model": "boss5",
+  "health": 95,
+  "fireInterval": 1.2,
+  "volley": 3
+ },
+ "intro": [
+  {
+   "speaker": "HALE",
+   "text": "This is the source. Take it out and every colony wakes up."
+  },
+  {
+   "speaker": "PIP",
+   "text": "It says it has kept them safe. Quiet. Orderly."
+  },
+  {
+   "speaker": "VOSS",
+   "text": "Nobody asked to be quiet."
+  },
+  {
+   "speaker": "PIP",
+   "text": "Agreed. Lieutenant, it has been an honour to be loud with you."
+  },
+  {
+   "speaker": "VOSS",
+   "text": "Don't get sentimental. Throttle up."
+  }
+ ],
+ "barriers": [
+  {
+   "z": 68,
+   "gapX": 4,
+   "gapWidth": 4,
+   "gapBottom": 2,
+   "gapTop": 4.5
+  },
+  {
+   "z": 120,
+   "gapX": -4,
+   "gapWidth": 4,
+   "gapBottom": 0,
+   "gapTop": 2.6
+  },
+  {
+   "z": 194,
+   "gapX": 0,
+   "gapWidth": 16,
+   "gapBottom": 3.6,
+   "gapTop": 6.2
+  },
+  {
+   "z": 250,
+   "gapX": 0,
+   "gapWidth": 4,
+   "gapBottom": 0.5,
+   "gapTop": 3
+  },
+  {
+   "z": 336,
+   "gapX": -5,
+   "gapWidth": 4,
+   "gapBottom": 3,
+   "gapTop": 6
+  },
+  {
+   "z": 378,
+   "gapX": 5,
+   "gapWidth": 4,
+   "gapBottom": 3,
+   "gapTop": 6
+  },
+  {
+   "z": 484,
+   "gapX": 0,
+   "gapWidth": 3.5,
+   "gapBottom": 2,
+   "gapTop": 4
+  },
+  {
+   "z": 552,
+   "gapX": 0,
+   "gapWidth": 16,
+   "gapBottom": 0,
+   "gapTop": 2.2
+  },
+  {
+   "z": 630,
+   "gapX": 3,
+   "gapWidth": 4,
+   "gapBottom": 1.5,
+   "gapTop": 4
+  }
+ ],
+ "spawns": [
+  {
+   "z": 28,
+   "kind": "FuelTank",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 34,
+   "kind": "FuelTank",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 46,
+   "kind": "Turret",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 46,
+   "kind": "Turret",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 82,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 92,
+   "kind": "Rocket",
+   "x": -1,
+   "y": 0
+  },
+  {
+   "z": 96,
+   "kind": "Rocket",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 134,
+   "kind": "FuelTank",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 150,
+   "kind": "Fighter",
+   "x": 0,
+   "y": 4
+  },
+  {
+   "z": 153,
+   "kind": "Fighter",
+   "x": 3,
+   "y": 4
+  },
+  {
+   "z": 153,
+   "kind": "Fighter",
+   "x": -3,
+   "y": 4
+  },
+  {
+   "z": 170,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 208,
+   "kind": "Rocket",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 210,
+   "kind": "Rocket",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 212,
+   "kind": "Rocket",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 214,
+   "kind": "Rocket",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 216,
+   "kind": "Rocket",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 218,
+   "kind": "Rocket",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 224,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 264,
+   "kind": "FuelTank",
+   "x": 1,
+   "y": 0
+  },
+  {
+   "z": 272,
+   "kind": "Dish",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 276,
+   "kind": "Dish",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 288,
+   "kind": "Mine",
+   "x": 0,
+   "y": 3
+  },
+  {
+   "z": 292,
+   "kind": "Mine",
+   "x": -3,
+   "y": 2
+  },
+  {
+   "z": 296,
+   "kind": "Mine",
+   "x": 3,
+   "y": 4
+  },
+  {
+   "z": 310,
+   "kind": "FuelTank",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 352,
+   "kind": "FuelTank",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 394,
+   "kind": "FuelTank",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 410,
+   "kind": "Fighter",
+   "x": 0,
+   "y": 2
+  },
+  {
+   "z": 413,
+   "kind": "Fighter",
+   "x": 3,
+   "y": 2
+  },
+  {
+   "z": 413,
+   "kind": "Fighter",
+   "x": -3,
+   "y": 2
+  },
+  {
+   "z": 434,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 434,
+   "kind": "FuelTank",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 448,
+   "kind": "Turret",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 450,
+   "kind": "Turret",
+   "x": -5,
+   "y": 0
+  },
+  {
+   "z": 452,
+   "kind": "Turret",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 454,
+   "kind": "Turret",
+   "x": -5,
+   "y": 0
+  },
+  {
+   "z": 456,
+   "kind": "Turret",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 458,
+   "kind": "Turret",
+   "x": -5,
+   "y": 0
+  },
+  {
+   "z": 498,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 508,
+   "kind": "Drone",
+   "x": 3,
+   "y": 3
+  },
+  {
+   "z": 514,
+   "kind": "Drone",
+   "x": -3,
+   "y": 3
+  },
+  {
+   "z": 528,
+   "kind": "FuelTank",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 566,
+   "kind": "FuelTank",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 578,
+   "kind": "Fighter",
+   "x": 0,
+   "y": 3
+  },
+  {
+   "z": 584,
+   "kind": "Fighter",
+   "x": 4,
+   "y": 4
+  },
+  {
+   "z": 590,
+   "kind": "Fighter",
+   "x": -4,
+   "y": 2
+  },
+  {
+   "z": 606,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 646,
+   "kind": "FuelTank",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 664,
+   "kind": "Turret",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 664,
+   "kind": "Turret",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 680,
+   "kind": "FuelTank",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 680,
+   "kind": "FuelTank",
+   "x": -2,
+   "y": 0
+  }
+ ]
+}

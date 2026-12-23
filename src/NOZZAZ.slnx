@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Nozzaz.Core/Nozzaz.Core.csproj" />
+  <Project Path="Nozzaz.Tests/Nozzaz.Tests.csproj" />
+  <Project Path="Nozzaz/Nozzaz.csproj" />
+</Solution>

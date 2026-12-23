@@ -1,0 +1,342 @@
+{
+ "number": 2,
+ "title": "CINDER TRENCH",
+ "theme": "canyon",
+ "length": 600,
+ "scrollSpeed": 8.5,
+ "walled": true,
+ "boss": {
+  "name": "SLAGMAW",
+  "model": "boss2",
+  "health": 42,
+  "fireInterval": 1.8,
+  "volley": 2
+ },
+ "intro": [
+  {
+   "speaker": "PIP",
+   "text": "Surface temperature, four hundred degrees. Do not land."
+  },
+  {
+   "speaker": "RUIZ",
+   "text": "Choir's running the old foundry. Turning ore into teeth."
+  },
+  {
+   "speaker": "VOSS",
+   "text": "How long until that trench is swarming?"
+  },
+  {
+   "speaker": "HALE",
+   "text": "It already is. Stay under their guns and over their walls."
+  },
+  {
+   "speaker": "VOSS",
+   "text": "Copy. Going in hot."
+  }
+ ],
+ "barriers": [
+  {
+   "z": 66,
+   "gapX": 3,
+   "gapWidth": 5,
+   "gapBottom": 0,
+   "gapTop": 3
+  },
+  {
+   "z": 150,
+   "gapX": -3,
+   "gapWidth": 5,
+   "gapBottom": 3,
+   "gapTop": 6
+  },
+  {
+   "z": 248,
+   "gapX": 0,
+   "gapWidth": 4,
+   "gapBottom": 1,
+   "gapTop": 4
+  },
+  {
+   "z": 340,
+   "gapX": 0,
+   "gapWidth": 16,
+   "gapBottom": 0,
+   "gapTop": 2.6
+  },
+  {
+   "z": 424,
+   "gapX": 5,
+   "gapWidth": 5,
+   "gapBottom": 2,
+   "gapTop": 5
+  },
+  {
+   "z": 454,
+   "gapX": -5,
+   "gapWidth": 5,
+   "gapBottom": 2,
+   "gapTop": 5
+  },
+  {
+   "z": 548,
+   "gapX": 0,
+   "gapWidth": 16,
+   "gapBottom": 3.5,
+   "gapTop": 6.2
+  }
+ ],
+ "spawns": [
+  {
+   "z": 28,
+   "kind": "FuelTank",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 40,
+   "kind": "Rocket",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 44,
+   "kind": "Rocket",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 82,
+   "kind": "FuelTank",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 94,
+   "kind": "Turret",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 98,
+   "kind": "Turret",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 102,
+   "kind": "Turret",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 104,
+   "kind": "Drone",
+   "x": -2,
+   "y": 2
+  },
+  {
+   "z": 122,
+   "kind": "Drone",
+   "x": 0,
+   "y": 4
+  },
+  {
+   "z": 125,
+   "kind": "Drone",
+   "x": 3,
+   "y": 4
+  },
+  {
+   "z": 125,
+   "kind": "Drone",
+   "x": -3,
+   "y": 4
+  },
+  {
+   "z": 166,
+   "kind": "FuelTank",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 180,
+   "kind": "Rocket",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 180,
+   "kind": "Rocket",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 186,
+   "kind": "Rocket",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 202,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 216,
+   "kind": "Mine",
+   "x": 0,
+   "y": 3
+  },
+  {
+   "z": 220,
+   "kind": "Mine",
+   "x": 3,
+   "y": 2
+  },
+  {
+   "z": 224,
+   "kind": "Mine",
+   "x": -3,
+   "y": 4
+  },
+  {
+   "z": 262,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 276,
+   "kind": "Fighter",
+   "x": 4,
+   "y": 2
+  },
+  {
+   "z": 282,
+   "kind": "Fighter",
+   "x": -4,
+   "y": 4
+  },
+  {
+   "z": 300,
+   "kind": "Turret",
+   "x": -5,
+   "y": 0
+  },
+  {
+   "z": 304,
+   "kind": "Turret",
+   "x": -5,
+   "y": 0
+  },
+  {
+   "z": 308,
+   "kind": "Turret",
+   "x": -5,
+   "y": 0
+  },
+  {
+   "z": 316,
+   "kind": "FuelTank",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 356,
+   "kind": "FuelTank",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 360,
+   "kind": "FuelTank",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 376,
+   "kind": "Drone",
+   "x": 0,
+   "y": 1.5
+  },
+  {
+   "z": 379,
+   "kind": "Drone",
+   "x": 3,
+   "y": 1.5
+  },
+  {
+   "z": 379,
+   "kind": "Drone",
+   "x": -3,
+   "y": 1.5
+  },
+  {
+   "z": 392,
+   "kind": "Rocket",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 396,
+   "kind": "Rocket",
+   "x": -1,
+   "y": 0
+  },
+  {
+   "z": 400,
+   "kind": "Rocket",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 470,
+   "kind": "FuelTank",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 470,
+   "kind": "FuelTank",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 488,
+   "kind": "Fighter",
+   "x": 0,
+   "y": 3
+  },
+  {
+   "z": 504,
+   "kind": "Turret",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 504,
+   "kind": "Turret",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 522,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 566,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 566,
+   "kind": "FuelTank",
+   "x": -3,
+   "y": 0
+  }
+ ]
+}

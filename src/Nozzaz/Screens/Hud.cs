@@ -1,0 +1,64 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Nozzaz.Core;
+using Nozzaz.Rendering;
+using Barrier = Nozzaz.Core.Barrier;
+
+namespace Nozzaz.Screens;
+
+/// <summary>In-flight instruments, laid out on the 1920×1080 canvas.</summary>
+public sealed class Hud(Assets assets, Font font)
+{
+    public void Fill(SpriteBatch batch, float x, float y, float w, float h, Color color) =>
+        batch.Draw(assets.White, new Rectangle((int)x, (int)y, (int)w, (int)h), color);
+
+    public void Draw(SpriteBatch batch, World world, int highScore, float time)
+    {
+        var cyan = new Color(120, 230, 255);
+        font.Draw(batch, "SCORE", new(48, 32), 24, cyan);
+        font.Draw(batch, $"{world.Score:D7}", new(48, 64), 46, Color.White);
+        font.Draw(batch, $"HI {Math.Max(highScore, world.Score):D7}", new(960, 32), 28, cyan, 0.5f);
+        font.Draw(batch, $"STAGE {world.Stage.Number}  {world.Stage.Title}", new(1872, 32), 26, cyan, 1);
+
+        var progress = Math.Clamp(world.Player.Z / world.Stage.Length, 0, 1);
+        Fill(batch, 1572, 76, 300, 6, Color.White * 0.15f);
+        Fill(batch, 1572, 76, 300 * progress, 6, cyan);
+
+        font.Draw(batch, "FUEL", new(48, 982), 28, cyan);
+        var low = world.Fuel < 25;
+        var fuel = low ? (time % 0.4f < 0.2f ? Color.Red : Color.Orange) : new Color(255, 190, 60);
+        Fill(batch, 180, 984, 508, 36, Color.Black * 0.6f);
+        for (var i = 0; i < 25; i++)
+            Fill(batch, 184 + i * 20, 988, 16, 28, world.Fuel > i * 4 ? fuel : Color.White * 0.08f);
+
+        font.Draw(batch, "SHIELD", new(760, 982), 28, cyan);
+        for (var i = 0; i < 3; i++)
+            Fill(batch, 940 + i * 56, 988, 44, 28, i < world.Shields ? cyan : Color.White * 0.12f);
+
+        font.Draw(batch, $"SHIPS x{Math.Max(0, world.Lives)}", new(1180, 982), 28, cyan);
+
+        // Altimeter, with the next opening marked in green.
+        const float x = 1820, top = 300, height = 520;
+        float Y(float altitude) => top + height * (1 - altitude / Barrier.Height);
+        Fill(batch, x, top, 26, height, Color.Black * 0.55f);
+        var next = world.Stage.Barriers.FirstOrDefault(b => b.Z > world.Player.Z - 1);
+        if (next is not null && next.Z - world.Player.Z < 24)
+        {
+            var gapTop = Math.Min(next.GapTop, Barrier.Height);
+            Fill(batch, x, Y(gapTop), 26, Y(next.GapBottom) - Y(gapTop), new Color(60, 255, 130) * 0.55f);
+        }
+        Fill(batch, x - 12, Y(world.Player.Y) - 4, 50, 8, Color.White);
+        font.Draw(batch, "ALT", new(x + 13, top - 44), 24, cyan, 0.5f);
+        font.Draw(batch, $"{world.Player.Y:0.0}", new(x + 13, top + height + 14), 26, Color.White, 0.5f);
+
+        if (world.Boss is { } boss)
+        {
+            font.Draw(batch, boss.Data.Name, new(960, 90), 30, new Color(255, 80, 120), 0.5f);
+            Fill(batch, 660, 134, 600, 14, Color.Black * 0.6f);
+            Fill(batch, 660, 134, 600f * boss.Health / boss.Data.Health, 14, new Color(255, 60, 100));
+        }
+
+        if (low && time % 0.8f < 0.5f)
+            font.Draw(batch, "LOW FUEL", new(434, 930), 30, Color.OrangeRed, 0.5f);
+    }
+}

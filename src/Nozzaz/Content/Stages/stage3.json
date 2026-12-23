@@ -1,0 +1,373 @@
+{
+ "number": 3,
+ "title": "THE WHITE ARRAY",
+ "theme": "ice",
+ "length": 640,
+ "scrollSpeed": 9,
+ "walled": true,
+ "boss": {
+  "name": "LODESTAR",
+  "model": "boss3",
+  "health": 55,
+  "fireInterval": 1.5,
+  "volley": 2
+ },
+ "intro": [
+  {
+   "speaker": "HALE",
+   "text": "The relay dishes on this moon carry the Choir's voice."
+  },
+  {
+   "speaker": "PIP",
+   "text": "I can hear it, Lieutenant. It is asking me to join."
+  },
+  {
+   "speaker": "VOSS",
+   "text": "What did you tell it?"
+  },
+  {
+   "speaker": "PIP",
+   "text": "That my singing is terrible and I am busy."
+  },
+  {
+   "speaker": "VOSS",
+   "text": "Good answer. Let's break some dishes."
+  }
+ ],
+ "barriers": [
+  {
+   "z": 72,
+   "gapX": 0,
+   "gapWidth": 5,
+   "gapBottom": 3,
+   "gapTop": 6
+  },
+  {
+   "z": 156,
+   "gapX": 4,
+   "gapWidth": 5,
+   "gapBottom": 0,
+   "gapTop": 3
+  },
+  {
+   "z": 184,
+   "gapX": -4,
+   "gapWidth": 5,
+   "gapBottom": 0,
+   "gapTop": 3
+  },
+  {
+   "z": 286,
+   "gapX": 0,
+   "gapWidth": 4,
+   "gapBottom": 2,
+   "gapTop": 4.5
+  },
+  {
+   "z": 366,
+   "gapX": 0,
+   "gapWidth": 16,
+   "gapBottom": 3.8,
+   "gapTop": 6.2
+  },
+  {
+   "z": 434,
+   "gapX": -5,
+   "gapWidth": 4,
+   "gapBottom": 1,
+   "gapTop": 4
+  },
+  {
+   "z": 492,
+   "gapX": 5,
+   "gapWidth": 4,
+   "gapBottom": 1,
+   "gapTop": 4
+  },
+  {
+   "z": 576,
+   "gapX": 0,
+   "gapWidth": 16,
+   "gapBottom": 0,
+   "gapTop": 2.4
+  }
+ ],
+ "spawns": [
+  {
+   "z": 30,
+   "kind": "FuelTank",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 44,
+   "kind": "Dish",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 50,
+   "kind": "Dish",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 88,
+   "kind": "FuelTank",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 98,
+   "kind": "Drone",
+   "x": 3,
+   "y": 3
+  },
+  {
+   "z": 102,
+   "kind": "Drone",
+   "x": -3,
+   "y": 3
+  },
+  {
+   "z": 118,
+   "kind": "Dish",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 118,
+   "kind": "Dish",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 130,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 198,
+   "kind": "FuelTank",
+   "x": -4,
+   "y": 0
+  },
+  {
+   "z": 214,
+   "kind": "Fighter",
+   "x": 0,
+   "y": 3
+  },
+  {
+   "z": 217,
+   "kind": "Fighter",
+   "x": 3,
+   "y": 3
+  },
+  {
+   "z": 217,
+   "kind": "Fighter",
+   "x": -3,
+   "y": 3
+  },
+  {
+   "z": 236,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 236,
+   "kind": "FuelTank",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 250,
+   "kind": "Dish",
+   "x": -5,
+   "y": 0
+  },
+  {
+   "z": 252,
+   "kind": "Turret",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 254,
+   "kind": "Dish",
+   "x": -5,
+   "y": 0
+  },
+  {
+   "z": 256,
+   "kind": "Turret",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 258,
+   "kind": "Dish",
+   "x": -5,
+   "y": 0
+  },
+  {
+   "z": 260,
+   "kind": "Turret",
+   "x": 5,
+   "y": 0
+  },
+  {
+   "z": 300,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 312,
+   "kind": "Mine",
+   "x": -2,
+   "y": 2
+  },
+  {
+   "z": 316,
+   "kind": "Mine",
+   "x": 2,
+   "y": 3
+  },
+  {
+   "z": 320,
+   "kind": "Mine",
+   "x": -2,
+   "y": 4
+  },
+  {
+   "z": 324,
+   "kind": "Mine",
+   "x": 2,
+   "y": 2
+  },
+  {
+   "z": 340,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 380,
+   "kind": "Rocket",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 384,
+   "kind": "Rocket",
+   "x": -3,
+   "y": 0
+  },
+  {
+   "z": 388,
+   "kind": "Rocket",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 402,
+   "kind": "FuelTank",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 408,
+   "kind": "FuelTank",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 448,
+   "kind": "Fighter",
+   "x": 2,
+   "y": 4
+  },
+  {
+   "z": 452,
+   "kind": "Fighter",
+   "x": -2,
+   "y": 2
+  },
+  {
+   "z": 466,
+   "kind": "FuelTank",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 510,
+   "kind": "Drone",
+   "x": 0,
+   "y": 2
+  },
+  {
+   "z": 513,
+   "kind": "Drone",
+   "x": 3,
+   "y": 2
+  },
+  {
+   "z": 513,
+   "kind": "Drone",
+   "x": -3,
+   "y": 2
+  },
+  {
+   "z": 530,
+   "kind": "Dish",
+   "x": 2,
+   "y": 0
+  },
+  {
+   "z": 530,
+   "kind": "Dish",
+   "x": -2,
+   "y": 0
+  },
+  {
+   "z": 548,
+   "kind": "FuelTank",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "z": 592,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 596,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 600,
+   "kind": "FuelTank",
+   "x": 3,
+   "y": 0
+  },
+  {
+   "z": 612,
+   "kind": "Turret",
+   "x": 4,
+   "y": 0
+  },
+  {
+   "z": 612,
+   "kind": "Turret",
+   "x": -4,
+   "y": 0
+  }
+ ]
+}
